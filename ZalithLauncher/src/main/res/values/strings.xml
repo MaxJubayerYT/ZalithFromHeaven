@@ -693,4 +693,77 @@
     <!-- Sponsorship Related -->
     <string name="request_sponsorship_title">Support My Development</string>
     <string name="request_sponsorship_message">Most of the content in this software is developed and maintained by me alone. If you find this software helpful and are in a position to do so, I hope you will consider sponsoring me to give me more motivation to continue developing and improving it. Thank you for your support!</string>
+
+    <!-- ZalithFromHeaven additions -->
+    <string name="task_manager_title">Background tasks</string>
+    <string name="task_manager_empty">No running or recently finished tasks.</string>
+    <string name="task_manager_no_cancel_hint">Background downloads and installs cannot be cancelled once started. This panel shows live progress from the same registry as the old bottom progress bar.</string>
+    <string name="task_manager_active">Running</string>
+    <string name="task_manager_finished">Finished</string>
+    <string name="task_manager_percent">%1$d%%</string>
+    <string name="task_manager_download_minecraft">Downloading Minecraft</string>
+    <string name="task_manager_unpack_runtime">Unpacking runtime</string>
+    <string name="task_manager_install_resource">Installing resource</string>
+    <string name="task_manager_login_account">Signing in</string>
+    <string name="task_manager_download_version_list">Updating version list</string>
+    <string name="task_manager_checking_mods">Checking mods</string>
+    <string name="tasks_button_description">Open task manager</string>
+
+    <string name="account_elyby_account">Ely.by account</string>
+    <string name="elyby_session_expired">Your Ely.by session has expired. Please sign in again.</string>
+
+    <string name="skin_manage_title">Skin &amp; Cape</string>
+    <string name="skin_no_accounts">No accounts yet.</string>
+    <string name="skin_account_type">%1$s · %2$s</string>
+    <string name="skin_microsoft_note">Skins are uploaded to your Minecraft profile. Capes cannot be changed here (they are managed on the Minecraft website).</string>
+    <string name="skin_local_note">Local account: the skin is stored in the launcher and shown in previews. Premium servers will not see it.</string>
+    <string name="skin_elyby_note">Ely.by does not offer a skin-upload API for this sign-in method. Change your skin on the Ely.by website — it applies automatically after you refresh/sign in again.</string>
+    <string name="skin_other_note">This account provider does not expose a skin-upload API to the launcher. Change your skin on the provider website if supported.</string>
+    <string name="skin_open_elyby">Open Ely.by skin page</string>
+    <string name="skin_open_website">Open provider website</string>
+    <string name="skin_current_loaded">Current skin loaded · %1$s</string>
+    <string name="skin_not_set">No skin set yet · %1$s</string>
+    <string name="skin_cape_available">Cape available</string>
+    <string name="skin_cape_none">No cape</string>
+    <string name="skin_imported_preview">Imported skin preview — choose Apply to use it.</string>
+    <string name="skin_model_label">Arm model</string>
+    <string name="skin_model_classic">Classic (Steve)</string>
+    <string name="skin_model_slim">Slim (Alex)</string>
+    <string name="skin_import">Import skin file…</string>
+    <string name="skin_apply">Apply skin</string>
+    <string name="skin_invalid_size">Invalid skin size: %1$d × %2$d (expected 64×64 or legacy 64×32)</string>
+    <string name="skin_import_failed">Could not import this skin file.</string>
+    <string name="skin_import_first">Import a skin file first</string>
+    <string name="skin_apply_local_done">Local skin updated</string>
+    <string name="skin_apply_microsoft_done">Skin uploaded to your Minecraft profile</string>
+    <string name="skin_apply_microsoft_failed">Microsoft skin upload failed. Try signing in again and retry.</string>
+    <string name="skin_apply_failed">Could not apply this skin.</string>
+
+    <string name="content_resourcepacks_title">Resource Packs</string>
+    <string name="content_shaderpacks_title">Shader Packs</string>
+    <string name="content_worlds_title">Worlds</string>
+    <string name="content_empty">Nothing here yet. Import a file or download one.</string>
+    <string name="content_import">Import…</string>
+    <string name="content_download">Download</string>
+    <string name="content_imported">Imported successfully</string>
+    <string name="content_toggle_failed">Could not enable/disable this entry.</string>
+    <string name="content_enable_toggle">Enable or disable</string>
+    <string name="content_delete_message">Delete \"%1$s\"? This cannot be undone.</string>
+    <string name="content_world_invalid_archive">This archive is not a valid Minecraft world (no level.dat found).</string>
+    <string name="world_gamemode_survival">Survival</string>
+    <string name="world_gamemode_creative">Creative</string>
+    <string name="world_gamemode_adventure">Adventure</string>
+    <string name="world_gamemode_spectator">Spectator</string>
+
+    <string name="mod_info_title">Mod information</string>
+    <string name="mod_info_parse_failed">Could not read mod information from %1$s. This jar may not include a readable mod descriptor.</string>
+    <string name="mod_info_id">ID: %1$s</string>
+    <string name="mod_info_version">Version: %1$s</string>
+    <string name="mod_info_authors">Authors: %1$s</string>
+    <string name="mod_info_enabled">Status: Enabled</string>
+    <string name="mod_info_disabled">Status: Disabled</string>
+
+    <string name="setting_renderer_plugin_version">Version %1$s</string>
+    <string name="setting_renderer_plugin_mc_range">Minecraft %1$s</string>
+    <string name="setting_renderer_plugin_env_count">%1$d env entries</string>
 </resources>

@@ -2,18 +2,18 @@
 <resources>
     <color name="black_or_white">#FFFFFF</color>
 
-    <color name="background_app">#181818</color>
+    <color name="background_app">#101618</color>
     <color name="background_app_error">#431A1A</color>
     <color name="background_overlay">#464646</color>
-    <color name="background_status_bar">#242424</color>
-    <color name="background_menu_top">#232323</color>
+    <color name="background_status_bar">#0F1416</color>
+    <color name="background_menu_top">#14343C</color>
     <color name="background_menu_top_error">#E62E0909</color>
     <color name="background_menu_element">#1F7281</color>
     <color name="background_ripple_effect">#DCDCDC</color>
 
     <color name="button_background">#3C3C3C</color>
     <color name="button_background_selected">#5B5B5B</color>
-    <color name="dialog_background">#232323</color>
+    <color name="dialog_background">#171D1F</color>
 
     <color name="menu_bar">#555555</color>
     <color name="menu_overlay">#BE232323</color>
@@ -36,4 +36,35 @@
     <color name="icon_color">#FFFFFF</color>
 
     <color name="primary_text">#FFFFFF</color>
+
+    <!-- Material 3 palette (dark), derived from the launcher teal brand color. -->
+    <color name="colorPrimary">#7CD3E6</color>
+    <color name="colorOnPrimary">#003640</color>
+    <color name="colorPrimaryContainer">#004E5C</color>
+    <color name="colorOnPrimaryContainer">#BFEAF2</color>
+    <color name="colorSecondary">#B7CCD1</color>
+    <color name="colorOnSecondary">#223336</color>
+    <color name="colorSecondaryContainer">#38494E</color>
+    <color name="colorOnSecondaryContainer">#D3E8EC</color>
+    <color name="colorTertiary">#C2C6E4</color>
+    <color name="colorOnTertiary">#2A2E45</color>
+    <color name="colorTertiaryContainer">#434763</color>
+    <color name="colorOnTertiaryContainer">#DFE3FA</color>
+    <color name="colorSurface">#0F1416</color>
+    <color name="colorOnSurface">#DEE4E6</color>
+    <color name="colorSurfaceVariant">#40484B</color>
+    <color name="colorOnSurfaceVariant">#BFC8CB</color>
+    <color name="colorSurfaceContainerLowest">#090E10</color>
+    <color name="colorSurfaceContainerLow">#171D1F</color>
+    <color name="colorSurfaceContainer">#1D2426</color>
+    <color name="colorSurfaceContainerHigh">#272F32</color>
+    <color name="colorSurfaceContainerHighest">#323A3D</color>
+    <color name="colorBackground">#0F1416</color>
+    <color name="colorOnBackground">#DEE4E6</color>
+    <color name="colorOutline">#8E979B</color>
+    <color name="colorOutlineVariant">#40484B</color>
+    <color name="colorError">#FFB4AB</color>
+    <color name="colorOnError">#690005</color>
+    <color name="colorErrorContainer">#93000A</color>
+    <color name="colorOnErrorContainer">#FFDAD6</color>
 </resources>

@@ -286,7 +286,7 @@ class VersionConfigFragment : FragmentWithAnim(R.layout.fragment_version_config)
                 customPath.text = config.getCustomPath().replaceFirst(ProfilePathManager.getCurrentPath().toRegex(), ".")
 
                 //渲染器
-                val renderersList = Renderers.getCompatibleRenderers(context).first
+                val renderersList = Renderers.getCompatibleRenderers(context, currentVersion.getVersionName()).first
                 val rendererNames: MutableList<String> = ArrayList(renderersList.rendererIdentifier)
                 val renderList: MutableList<String> = ArrayList(renderersList.rendererNames.size + 1)
                 renderList.addAll(renderersList.rendererNames)

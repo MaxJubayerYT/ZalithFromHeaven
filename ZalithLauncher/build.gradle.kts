@@ -54,11 +54,14 @@ android {
 
     signingConfigs {
         create("releaseBuild") {
-            val pwd = System.getenv("MOVTERY_KEYSTORE_PASSWORD")
-            storeFile = file("movtery-key.jks")
-            storePassword = pwd
-            keyAlias = "mtp"
-            keyPassword = pwd
+            // Fork-friendly signing via env vars (see .github/workflows/release.yml).
+            // Falls back to the legacy MOVTERY_KEYSTORE_PASSWORD / movtery-key.jks / mtp setup.
+            val password = listOf("KEYSTORE_PASSWORD", "MOVTERY_KEYSTORE_PASSWORD")
+                .firstNotNullOfOrNull { System.getenv(it)?.takeIf(String::isNotBlank) }
+            storeFile = file(System.getenv("KEYSTORE_FILE")?.takeIf { it.isNotBlank() } ?: "movtery-key.jks")
+            storePassword = password
+            keyAlias = System.getenv("KEY_ALIAS")?.takeIf { it.isNotBlank() } ?: "mtp"
+            keyPassword = System.getenv("KEYSTORE_KEY_PASSWORD")?.takeIf { it.isNotBlank() } ?: password
         }
         create("customDebug") {
             storeFile = file("debug.keystore")
@@ -134,7 +137,7 @@ android {
                     }
 
                     (output.getFilter(ABI)?.identifier ?: "all").let { abi ->
-                        val baseName = "$launcherName-${if (variant.buildType == "release") defaultConfig.versionName else "Debug-${defaultConfig.versionName}"}"
+                        val baseName = "ZalithFromHeaven-${if (variant.buildType == "release") defaultConfig.versionName else "Debug-${defaultConfig.versionName}"}"
                         output.outputFileName = if (abi == "all") "$baseName.apk" else "$baseName-$abi.apk"
                     }
                 }

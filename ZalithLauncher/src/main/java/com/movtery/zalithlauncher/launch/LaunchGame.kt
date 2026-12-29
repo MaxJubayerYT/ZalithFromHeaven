@@ -175,11 +175,26 @@ class LaunchGame {
             var runtime = AllSettings.defaultRuntime.getValue()
             val pickedRuntime = MultiRTUtils.read(runtime)
             if (pickedRuntime.javaVersion == 0 || pickedRuntime.javaVersion < targetJavaVersion) {
-                runtime = MultiRTUtils.getNearestJreName(targetJavaVersion) ?: run {
+                val nearest = MultiRTUtils.getNearestJreName(targetJavaVersion)
+                if (nearest != null) {
+                    runtime = nearest
+                } else {
+                    // No installed runtime satisfies this version's Java
+                    // requirement (e.g. a future Minecraft requiring a newer
+                    // Java than any bundled runtime). Fall back to the newest
+                    // installed runtime and say so clearly in the log instead
+                    // of silently keeping an unsuitable default.
+                    val newest = MultiRTUtils.getRuntimes().maxByOrNull { it.javaVersion }
+                    if (newest != null && newest.javaVersion > pickedRuntime.javaVersion) {
+                        runtime = newest.name
+                    }
+                    Logging.w(
+                        "LaunchGame",
+                        "No installed Java runtime satisfies Java $targetJavaVersion; using $runtime"
+                    )
                     activity.runOnUiThread {
                         Toast.makeText(activity, activity.getString(R.string.game_autopick_runtime_failed), Toast.LENGTH_SHORT).show()
                     }
-                    return runtime
                 }
             }
             return runtime

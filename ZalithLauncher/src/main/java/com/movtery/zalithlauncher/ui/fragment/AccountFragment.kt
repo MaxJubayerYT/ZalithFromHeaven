@@ -1,6 +1,7 @@
 package com.movtery.zalithlauncher.ui.fragment
 
 import android.annotation.SuppressLint
+import android.content.Intent
 import android.graphics.Color
 import android.graphics.Typeface
 import android.os.Bundle
@@ -48,6 +49,7 @@ import com.movtery.zalithlauncher.task.TaskExecutors
 import com.movtery.zalithlauncher.ui.dialog.EditTextDialog
 import com.movtery.zalithlauncher.ui.dialog.OtherLoginDialog
 import com.movtery.zalithlauncher.ui.dialog.TipDialog
+import com.movtery.zalithlauncher.ui.activity.SkinManageActivity
 import com.movtery.zalithlauncher.ui.layout.AnimRelativeLayout
 import com.movtery.zalithlauncher.ui.subassembly.account.AccountAdapter
 import com.movtery.zalithlauncher.ui.subassembly.account.AccountAdapter.AccountUpdateListener
@@ -56,8 +58,10 @@ import com.movtery.zalithlauncher.ui.subassembly.account.SelectAccountListener
 import com.movtery.zalithlauncher.utils.ZHTools
 import com.movtery.zalithlauncher.utils.http.NetworkUtils
 import com.movtery.zalithlauncher.utils.path.PathManager
+import com.movtery.zalithlauncher.utils.security.SecureTokenStore
 import com.movtery.zalithlauncher.utils.stringutils.StringUtils
 import net.kdt.pojavlaunch.Tools
+import net.kdt.pojavlaunch.fragments.ElyByLoginFragment
 import net.kdt.pojavlaunch.fragments.MicrosoftLoginFragment
 import net.kdt.pojavlaunch.value.MinecraftAccount
 import org.apache.commons.io.FileUtils
@@ -139,6 +143,14 @@ class AccountFragment : FragmentWithAnim(R.layout.fragment_account), View.OnClic
                 }
             }
 
+            override fun onSkinClick(account: MinecraftAccount) {
+                startActivity(
+                    Intent(requireActivity(), SkinManageActivity::class.java).apply {
+                        putExtra(SkinManageActivity.EXTRA_UNIQUE_UUID, account.uniqueUUID)
+                    }
+                )
+            }
+
             override fun onDelete(account: MinecraftAccount) {
                 TipDialog.Builder(context)
                     .setTitle(R.string.generic_warning)
@@ -150,8 +162,11 @@ class AccountFragment : FragmentWithAnim(R.layout.fragment_account), View.OnClic
                             File(PathManager.DIR_ACCOUNT_NEW, account.uniqueUUID)
                         val userSkinFile =
                             File(PathManager.DIR_USER_SKIN, account.uniqueUUID + ".png")
+                        val userCapeFile = account.capeFile
                         if (accountFile.exists()) FileUtils.deleteQuietly(accountFile)
                         if (userSkinFile.exists()) FileUtils.deleteQuietly(userSkinFile)
+                        if (userCapeFile.exists()) FileUtils.deleteQuietly(userCapeFile)
+                        SecureTokenStore.clear(context, account.uniqueUUID)
                         reloadAccounts()
                     }.showDialog()
             }
@@ -211,11 +226,18 @@ class AccountFragment : FragmentWithAnim(R.layout.fragment_account), View.OnClic
                                 R.string.account_no_microsoft_account_local
                             ) { localLogin() }
                         }
+                        //Ely.by 账户 (OAuth, no password handling in the launcher)
+                        2 -> ZHTools.swapFragmentWithAnim(
+                            this@AccountFragment,
+                            ElyByLoginFragment::class.java,
+                            ElyByLoginFragment.TAG,
+                            null
+                        )
                         //外置账户
                         else -> {
                             nonMicrosoftLogin(
                                 R.string.account_no_microsoft_account_other
-                            ) { otherLogin(toIndex - 2) /* Server索引需要从0开始 */ }
+                            ) { otherLogin(toIndex - 3) /* Server索引需要从0开始 */ }
                         }
                     }
                 }

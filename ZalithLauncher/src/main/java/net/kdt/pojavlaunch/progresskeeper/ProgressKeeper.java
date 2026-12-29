@@ -1,13 +1,34 @@
 package net.kdt.pojavlaunch.progresskeeper;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 public class ProgressKeeper {
     private static final HashMap<String, List<ProgressListener>> sProgressListeners = new HashMap<>();
     private static final HashMap<String, ProgressState> sProgressStates = new HashMap<>();
     private static final List<TaskCountListener> sTaskCountListeners = new ArrayList<>();
+    private static final List<FinishedProgress> sFinishedHistory = new ArrayList<>();
+    private static final int MAX_FINISHED_HISTORY = 50;
+
+    /** Immutable snapshot of a finished progress record, kept for the task manager panel. */
+    public static class FinishedProgress {
+        public final String key;
+        public final int progress;
+        public final int resid;
+        public final Object[] varArg;
+        public final long finishedAt;
+
+        public FinishedProgress(String key, int progress, int resid, Object[] varArg, long finishedAt) {
+            this.key = key;
+            this.progress = progress;
+            this.resid = resid;
+            this.varArg = varArg;
+            this.finishedAt = finishedAt;
+        }
+    }
 
     public static synchronized void submitProgress(String progressRecord, int progress, int resid, Object... va) {
         ProgressState progressState = sProgressStates.get(progressRecord);
@@ -15,6 +36,18 @@ public class ProgressKeeper {
         boolean shouldCallEnded = resid == -1 && progress == -1;
         if(shouldCallEnded) {
             shouldCallStarted = false;
+            if (progressState != null) {
+                sFinishedHistory.add(0, new FinishedProgress(
+                        progressRecord,
+                        progressState.progress,
+                        progressState.resid,
+                        progressState.varArg == null ? null : Arrays.copyOf(progressState.varArg, progressState.varArg.length),
+                        System.currentTimeMillis()
+                ));
+                while (sFinishedHistory.size() > MAX_FINISHED_HISTORY) {
+                    sFinishedHistory.remove(sFinishedHistory.size() - 1);
+                }
+            }
             sProgressStates.remove(progressRecord);
             updateTaskCount();
         }else if(shouldCallStarted){
@@ -109,5 +142,19 @@ public class ProgressKeeper {
 
     public static boolean hasOngoingTasks() {
         return getTaskCount() > 0;
+    }
+
+    /** @return a copy of the currently running progress states, keyed by progress record. */
+    public static synchronized Map<String, ProgressState> getProgressSnapshot() {
+        return new HashMap<>(sProgressStates);
+    }
+
+    /** @return finished tasks, most recent first. */
+    public static synchronized List<FinishedProgress> getFinishedHistory() {
+        return new ArrayList<>(sFinishedHistory);
+    }
+
+    public static synchronized void clearFinishedHistory() {
+        sFinishedHistory.clear();
     }
 }

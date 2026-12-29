@@ -32,7 +32,20 @@ public class MinecraftAccount {
     public String otherAccount;
     public String otherPassword;
     public String accountType;
+    // Ely.by only: short-lived access token kept in memory only (never serialized
+    // to the account JSON file). The refresh token lives in SecureTokenStore.
+    public transient String elyAccessToken;
+    // Ely.by only: access token expiry time (epoch millis). Not a secret.
+    public long elyTokenExpiresAt;
     private final String uniqueUUID = UUID.randomUUID().toString().toLowerCase(Locale.ROOT);
+
+    public File getSkinFile() {
+        return new File(PathManager.DIR_USER_SKIN, uniqueUUID + ".png");
+    }
+
+    public File getCapeFile() {
+        return new File(PathManager.DIR_USER_SKIN, uniqueUUID + "_cape.png");
+    }
 
     public void updateMicrosoftSkin() {
         updateSkin("https://sessionserver.mojang.com");
@@ -43,10 +56,12 @@ public class MinecraftAccount {
     }
 
     private void updateSkin(String url) {
-        File skinFile = new File(PathManager.DIR_USER_SKIN, uniqueUUID + ".png");
+        File skinFile = getSkinFile();
+        File capeFile = getCapeFile();
         if (skinFile.exists()) FileUtils.deleteQuietly(skinFile); //清除一次皮肤文件
+        if (capeFile.exists()) FileUtils.deleteQuietly(capeFile);
         try {
-            new SkinFileDownloader().yggdrasil(url, skinFile, profileId);
+            new SkinFileDownloader().yggdrasil(url, skinFile, capeFile, profileId);
             Logging.i("SkinLoader", "Update skin success");
         } catch (Exception e) {
             Logging.i("SkinLoader", "Could not update skin\n" + Tools.printToString(e));

@@ -3,6 +3,7 @@ package com.movtery.zalithlauncher.feature.accounts
 import android.content.Context
 import com.kdt.mcgui.ProgressLayout
 import com.movtery.zalithlauncher.R
+import com.movtery.zalithlauncher.feature.accounts.elyby.ElyByAuth
 import com.movtery.zalithlauncher.feature.log.Logging
 import com.movtery.zalithlauncher.task.Task
 import net.kdt.pojavlaunch.Tools
@@ -52,6 +53,16 @@ class AccountUtils {
         }
 
         @JvmStatic
+        fun elyLogin(context: Context, account: MinecraftAccount, doneListener: DoneListener, errorListener: ErrorListener) {
+            ElyByAuth.refreshAccount(context, account, doneListener, errorListener)
+        }
+
+        @JvmStatic
+        fun isElyByAccount(account: MinecraftAccount): Boolean {
+            return account.accountType == AccountType.ELY_BY.type
+        }
+
+        @JvmStatic
         fun isOtherLoginAccount(account: MinecraftAccount): Boolean {
             return !Objects.isNull(account.otherBaseUrl) && account.otherBaseUrl != "0"
         }
@@ -70,6 +81,8 @@ class AccountUtils {
         fun getAccountTypeName(context: Context, account: MinecraftAccount): String {
             return if (isMicrosoftAccount(account)) {
                 context.getString(R.string.account_microsoft_account)
+            } else if (isElyByAccount(account)) {
+                context.getString(R.string.account_elyby_account)
             } else if (isOtherLoginAccount(account)) {
                 account.accountType
             } else {

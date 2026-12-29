@@ -2,6 +2,8 @@ package com.movtery.zalithlauncher.plugins.renderer
 
 import android.content.Context
 import android.content.pm.ApplicationInfo
+import android.os.Bundle
+import com.google.gson.JsonParser
 import com.movtery.zalithlauncher.R
 import com.movtery.zalithlauncher.feature.log.Logging
 import com.movtery.zalithlauncher.feature.update.UpdateUtils
@@ -150,8 +152,112 @@ object RendererPluginManager {
 
                 rendererPluginList.add(plugin)
                 apkRendererPluginList.add(plugin)
+            } else {
+                parseApkPluginV2(context, info, metaData)
             }
         }
+    }
+
+    /**
+     * 解析 Renderer Plugin V2 插件 (ZalithLauncher2/FCL 格式)
+     *
+     * 元数据 `fclPlugin_V2` 是一个 string 资源 ID, 资源内容是 JSON 配置:
+     * displayName / rendererId / rendererGLPath / rendererEGLPath /
+     * dlopenLibPaths / env(typed) / minMCVer / maxMCVer。
+     * 路径可用 `**|相对路径` 前缀, 解析时替换为插件 nativeLibraryDir 绝对路径。
+     * env 条目按 type 折叠为默认生效的键值 (Normal/Toggleable=true 默认值 /
+     * Selectable 默认选项 / Customizable 默认值)。
+     */
+    private fun parseApkPluginV2(context: Context, info: ApplicationInfo, metaData: Bundle) {
+        val configResId = metaData.getInt("fclPlugin_V2", -1)
+        if (configResId <= 0) return
+        val configString = runCatching {
+            context.packageManager.getResourcesForApplication(info).getString(configResId)
+        }.getOrNull() ?: return
+        val config = runCatching { JsonParser.parseString(configString).asJsonObject }
+            .getOrElse { e ->
+                Logging.e("RendererPluginV2", "Failed to parse config from ${info.packageName}", e)
+                return
+            }
+        val nativeLibraryDir = info.nativeLibraryDir
+        val rendererId = config.get("rendererId")?.asString ?: return
+        val displayName = config.get("displayName")?.asString ?: info.packageName
+        val glPath = config.get("rendererGLPath")?.asString
+            ?.let { resolveV2Path(it, nativeLibraryDir) } ?: return
+        val eglPath = config.get("rendererEGLPath")?.asString
+            ?.let { resolveV2Path(it, nativeLibraryDir) } ?: ""
+        val dlopenList = config.getAsJsonArray("dlopenLibPaths")
+            ?.mapNotNull { element ->
+                runCatching { resolveV2Path(element.asString, nativeLibraryDir) }.getOrNull()
+            } ?: emptyList()
+        val envMap = flattenV2Env(
+            config.getAsJsonArray("env")?.mapNotNull { element ->
+                runCatching { element.asJsonObject }.getOrNull()
+            },
+            nativeLibraryDir
+        ).filterKeys { it != "POJAV_RENDERER" }
+
+        val appLabel = runCatching { context.packageManager.getApplicationLabel(info) }
+            .getOrElse { info.packageName }
+        val plugin = ApkRendererPlugin(
+            rendererId,
+            "$displayName (${
+                context.getString(
+                    R.string.setting_renderer_from_plugins,
+                    appLabel
+                )
+            })",
+            info.packageName,
+            glPath,
+            eglPath,
+            nativeLibraryDir,
+            envMap,
+            dlopenList,
+            info.packageName
+        )
+        plugin.minMcVersion = config.get("minMCVer")?.asString
+        plugin.maxMcVersion = config.get("maxMCVer")?.asString
+        plugin.pluginVersionName = runCatching {
+            context.packageManager.getPackageInfo(info.packageName, 0).versionName ?: ""
+        }.getOrDefault("")
+
+        rendererPluginList.add(plugin)
+        apkRendererPluginList.add(plugin)
+    }
+
+    /** 将 `**|相对路径` 替换为基于 [baseDir] 的绝对路径, 其余路径原样返回。 */
+    private fun resolveV2Path(path: String, baseDir: String): String {
+        return if (path.startsWith("**|")) {
+            File(baseDir, path.removePrefix("**|")).absolutePath
+        } else {
+            path
+        }
+    }
+
+    /** 把 V2 typed env 列表折叠为生效的默认键值映射。 */
+    private fun flattenV2Env(envList: List<com.google.gson.JsonObject>?, baseDir: String): Map<String, String> {
+        if (envList == null) return emptyMap()
+        val result = mutableMapOf<String, String>()
+        envList.forEach { obj ->
+            val key = obj.get("key")?.asString ?: return@forEach
+            val type = obj.get("type")?.asString
+            val value: String? = when (type) {
+                "NormalEnv" -> obj.get("value")?.asString
+                "ToggleableEnv" ->
+                    if (obj.get("toggle")?.asBoolean != false) obj.get("value")?.asString else null
+                "SelectableEnv" -> obj.getAsJsonObject("items")?.get("defaultValue")?.asString
+                "CustomizableEnv" -> obj.get("defaultValue")?.asString?.takeIf { it.isNotBlank() }
+                else -> when {
+                    obj.has("items") ->
+                        obj.getAsJsonObject("items")?.get("defaultValue")?.asString
+                    obj.has("value") ->
+                        if (obj.get("toggle")?.asBoolean != false) obj.get("value")?.asString else null
+                    else -> obj.get("defaultValue")?.asString?.takeIf { it.isNotBlank() }
+                }
+            }
+            value?.let { result[key] = resolveV2Path(it, baseDir) }
+        }
+        return result
     }
 
     /**
@@ -186,22 +292,50 @@ object RendererPluginManager {
         rendererConfig.run {
             val libPath = libsDirectory.absolutePath
 
+            // Normalize V1 (glName/pojavEnv/...) and V2 (rendererGLPath/env/...)
+            // configs into effective values. Fields absent from the JSON are
+            // null at runtime despite Kotlin types, hence the safe calls.
+            val effectiveRendererId = rendererId?.takeIf { it.isNotBlank() } ?: return false
+            val effectiveDisplayName = rendererDisplayName ?: displayName ?: "Unknown"
+            val rawGlName = glName ?: rendererGLPath ?: return false
+            val effectiveGlName = if (rendererGLPath != null) {
+                resolveV2Path(rawGlName, libPath)
+            } else {
+                rawGlName
+            }
+            val rawEglName = eglName ?: rendererEGLPath ?: ""
+            val effectiveEglName = when {
+                rawEglName.isEmpty() -> ""
+                rendererEGLPath != null -> resolveV2Path(rawEglName, libPath)
+                    .let { resolved -> if (File(resolved).isAbsolute) resolved else File(libPath, resolved).absolutePath }
+                else -> rawEglName.progressEglName(libPath)
+            }
+            val effectiveEnv = mutableMapOf<String, String>()
+            pojavEnv?.let { effectiveEnv.putAll(it) }
+            effectiveEnv.putAll(flattenV2Env(env, libPath))
+            val effectiveDlopen = dlopenList
+                ?: dlopenLibPaths?.map { resolveV2Path(it, libPath) }
+                ?: emptyList()
+
             val plugin = LocalRendererPlugin(
-                rendererId,
-                "$rendererDisplayName (${
+                effectiveRendererId,
+                "$effectiveDisplayName (${
                     context.getString(
                         R.string.setting_renderer_from_plugins,
                         uniqueIdentifier
                     )
                 })",
                 uniqueIdentifier,
-                glName,
-                eglName.progressEglName(libPath),
+                effectiveGlName,
+                effectiveEglName,
                 libPath,
-                pojavEnv.filter { it.key != "POJAV_RENDERER" },
-                dlopenList ?: emptyList(),
+                effectiveEnv.filterKeys { it != "POJAV_RENDERER" },
+                effectiveDlopen,
                 directory
             )
+            plugin.minMcVersion = minMCVer
+            plugin.maxMcVersion = maxMCVer
+            plugin.pluginVersionName = pluginVersion.takeIf { it > 0 }?.toString() ?: ""
 
             rendererPluginList.add(plugin)
             localRendererPluginList.add(plugin)
@@ -255,6 +389,29 @@ object RendererPluginManager {
                 )
 
                 ZipUtils.zipExtract(pluginZip, "", pluginFolder)
+
+                // Validate now (device ABI libs + GL library present) instead of
+                // silently deleting the plugin on the next load.
+                val archModel = UpdateUtils.getArchModel(Architecture.getDeviceArchitecture())
+                    ?: throw IllegalArgumentException("Unsupported device architecture")
+                val libsDir = File(pluginFolder, "libs/$archModel")
+                if (!libsDir.isDirectory) {
+                    throw IllegalArgumentException("Plugin has no native libraries for $archModel")
+                }
+                val parsedConfig = Tools.GLOBAL_GSON.fromJson(
+                    readLocalRendererPluginConfig(File(pluginFolder, "config")),
+                    RendererConfig::class.java
+                )
+                val rawGlName = parsedConfig.glName ?: parsedConfig.rendererGLPath
+                    ?: throw IllegalArgumentException("Plugin config is missing the renderer GL library")
+                val glCandidates = listOf(
+                    File(libsDir, File(rawGlName.removePrefix("**|")).name),
+                    File(resolveV2Path(rawGlName, libsDir.absolutePath))
+                )
+                if (glCandidates.none { it.exists() }) {
+                    pluginFolder.deleteRecursively()
+                    throw IllegalArgumentException("Plugin GL library not found: $rawGlName")
+                }
             }
             true
         } catch (e: Exception) {

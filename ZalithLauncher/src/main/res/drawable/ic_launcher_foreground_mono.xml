@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Monochrome (themed icon) silhouette for the ZalithFromHeaven icon. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:fillColor="#000000"
+        android:pathData="M42,32 L54,20 L66,32 L60,32 L54,26.5 L48,32 Z" />
+    <path
+        android:fillColor="#000000"
+        android:pathData="M33,38 L75,38 L75,47 L49,64 L75,64 L75,75 L33,75 L33,66 L59,49 L33,49 Z" />
+</vector>

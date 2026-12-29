@@ -40,8 +40,14 @@ object Renderers {
 
     /**
      * 获取兼容当前设备的所有渲染器
+     * @param mcVersion when given, Renderer Plugin V2 min/max Minecraft
+     * version restrictions are applied as well (results are not cached).
      */
-    fun getCompatibleRenderers(context: Context): Pair<RenderersList, List<RendererInterface>> = compatibleRenderers ?: run {
+    @JvmOverloads
+    fun getCompatibleRenderers(context: Context, mcVersion: String? = null): Pair<RenderersList, List<RendererInterface>> {
+        if (mcVersion == null) {
+            compatibleRenderers?.let { return it }
+        }
         val deviceHasVulkan = Tools.checkVulkanSupport(context.packageManager)
         // Currently, only 32-bit x86 does not have the Zink binary
         val deviceHasZinkBinary = !(Architecture.is32BitsDevice() && Architecture.isx86Device())
@@ -50,6 +56,12 @@ object Renderers {
         renderers.forEach { renderer ->
             if (renderer.getRendererId().contains("vulkan") && !deviceHasVulkan) return@forEach
             if (renderer.getRendererId().contains("zink") && !deviceHasZinkBinary) return@forEach
+            if (mcVersion != null) {
+                val minVersion = renderer.getMinMCVersion()
+                if (minVersion != null && compareMcVersions(mcVersion, minVersion) < 0) return@forEach
+                val maxVersion = renderer.getMaxMCVersion()
+                if (maxVersion != null && compareMcVersions(mcVersion, maxVersion) > 0) return@forEach
+            }
             compatibleRenderers1.add(renderer)
         }
 
@@ -61,8 +73,29 @@ object Renderers {
         }
 
         val rendererPair = Pair(RenderersList(rendererIdentifiers, rendererNames), compatibleRenderers1)
-        compatibleRenderers = rendererPair
-        rendererPair
+        if (mcVersion == null) {
+            compatibleRenderers = rendererPair
+        }
+        return rendererPair
+    }
+
+    /**
+     * Dotted-numeric Minecraft version comparison ("1.20.1" style). Non-digit
+     * suffixes per segment (snapshots etc.) are ignored, missing segments
+     * count as 0.
+     */
+    internal fun compareMcVersions(a: String, b: String): Int {
+        fun parts(version: String): List<Int> = version.split('.', '-', '_').map { segment ->
+            segment.takeWhile { it.isDigit() }.toIntOrNull() ?: 0
+        }
+        val partsA = parts(a)
+        val partsB = parts(b)
+        val length = maxOf(partsA.size, partsB.size)
+        for (index in 0 until length) {
+            val diff = partsA.getOrElse(index) { 0 } - partsB.getOrElse(index) { 0 }
+            if (diff != 0) return diff
+        }
+        return 0
     }
 
     /**

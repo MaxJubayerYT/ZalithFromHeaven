@@ -12,7 +12,7 @@ class LocalAccountUtils {
     companion object {
         @JvmStatic
         fun checkUsageAllowed(listener: CheckResultListener) {
-            if (AccountsManager.hasMicrosoftAccount()) {
+            if (AccountsManager.hasMicrosoftAccount() || AccountsManager.hasElyByAccount()) {
                 listener.onUsageAllowed()
             } else {
                 listener.onUsageDenied()

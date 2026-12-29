@@ -1,0 +1,153 @@
+name: Release
+
+# Manual release builds only (no automatic release on push).
+#
+# Required repository secrets (Settings > Secrets and variables > Actions):
+#   KEYSTORE_BASE64       Base64-encoded signing keystore file (.jks),
+#                           e.g. produced with: base64 -w0 release.jks
+#   KEYSTORE_PASSWORD     Keystore password
+#   KEYSTORE_KEY_PASSWORD Optional key password (defaults to KEYSTORE_PASSWORD)
+#   KEY_ALIAS             Optional key alias (defaults to "mtp", the legacy alias)
+#   CURSEFORGE_API_KEY    Optional; unset builds use a dummy key and
+#                           CurseForge features stay disabled.
+#
+# Without KEYSTORE_BASE64 / KEYSTORE_PASSWORD this workflow fails fast with
+# an explicit error instead of producing an unsigned or incorrectly signed APK.
+# Signing is configured in ZalithLauncher/build.gradle.kts (releaseBuild).
+
+on:
+  workflow_dispatch:
+    inputs:
+      variant:
+        description: "Build variant"
+        type: choice
+        required: true
+        default: release
+        options:
+          - release
+          - proguardNoDebug
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  CURSEFORGE_API_KEY: ${{ secrets.CURSEFORGE_API_KEY }}
+  KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+  KEYSTORE_KEY_PASSWORD: ${{ secrets.KEYSTORE_KEY_PASSWORD }}
+  KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+
+jobs:
+  build-release:
+    name: Build ${{ inputs.variant }} APK (${{ matrix.arch }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        arch: [all, arm, arm64, x86, x86_64]
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Validate Gradle wrapper
+        uses: gradle/actions/wrapper-validation@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Gradle (with cache)
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Print build environment
+        run: |
+          java -version
+          ./gradlew --version
+          echo "ANDROID_HOME=${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
+
+      - name: Install Android SDK components
+        run: |
+          SDK_DIR="${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
+          SDKMANAGER="$(command -v sdkmanager || echo "$SDK_DIR/cmdline-tools/latest/bin/sdkmanager")"
+          yes | "$SDKMANAGER" --licenses >/dev/null || true
+          "$SDKMANAGER" "platforms;android-34" "build-tools;34.0.0" "ndk;25.2.9519653"
+          printf 'sdk.dir=%s\n' "$SDK_DIR" > local.properties
+
+      - name: Resolve build settings
+        id: resolve
+        env:
+          VARIANT: ${{ inputs.variant }}
+        run: |
+          case "$VARIANT" in
+            release)
+              echo "task=assembleRelease" >> "$GITHUB_OUTPUT"
+              echo "zl_build_type=RELEASE" >> "$GITHUB_OUTPUT"
+              ;;
+            proguardNoDebug)
+              echo "task=assembleProguardNoDebug" >> "$GITHUB_OUTPUT"
+              echo "zl_build_type=PRE_RELEASE" >> "$GITHUB_OUTPUT"
+              ;;
+            *)
+              echo "::error::Unsupported variant: $VARIANT"
+              exit 1
+              ;;
+          esac
+          echo "apk_dir=ZalithLauncher/build/outputs/apk/$VARIANT" >> "$GITHUB_OUTPUT"
+
+      - name: Install signing keystore from secrets
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+        run: |
+          if [ -z "${KEYSTORE_BASE64:-}" ] || [ -z "${KEYSTORE_PASSWORD:-}" ]; then
+            echo "::error::Missing signing secrets. Set KEYSTORE_BASE64 and KEYSTORE_PASSWORD repository secrets (see the header comment of this workflow file)."
+            exit 1
+          fi
+          printf '%s' "$KEYSTORE_BASE64" | base64 --decode > ZalithLauncher/movtery-key.jks
+          echo "Installed signing keystore from the KEYSTORE_BASE64 secret."
+
+      - name: Build JRE/LWJGL jar (Java 8 toolchain)
+        run: |
+          chmod +x gradlew
+          ./gradlew jre_lwjgl3glfw:build --no-daemon --stacktrace
+
+      - name: Build release APK
+        env:
+          ARCH: ${{ matrix.arch }}
+          TASK: ${{ steps.resolve.outputs.task }}
+          ZL_BUILD_TYPE: ${{ steps.resolve.outputs.zl_build_type }}
+        run: ./gradlew "ZalithLauncher:$TASK" -Darch="$ARCH" --no-daemon --stacktrace
+
+      - name: Verify APK output
+        id: verify
+        env:
+          APK_DIR: ${{ steps.resolve.outputs.apk_dir }}
+        run: |
+          if [ ! -d "$APK_DIR" ]; then
+            echo "::error::APK output directory not found: $APK_DIR"
+            exit 1
+          fi
+          mapfile -t APKS < <(find "$APK_DIR" -maxdepth 2 -name '*.apk' -type f | sort)
+          if [ "${#APKS[@]}" -eq 0 ]; then
+            echo "::error::No APKs were produced in $APK_DIR"
+            exit 1
+          fi
+          printf '%s\n' "${APKS[@]}"
+          ls -lh "${APKS[@]}"
+          echo "short_sha=$(git rev-parse --short=7 HEAD)" >> "$GITHUB_OUTPUT"
+
+      - name: Upload release APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ZalithFromHeaven-${{ inputs.variant }}-${{ matrix.arch }}-${{ steps.verify.outputs.short_sha }}
+          path: ${{ steps.resolve.outputs.apk_dir }}/*.apk
+          if-no-files-found: error
+          retention-days: 30

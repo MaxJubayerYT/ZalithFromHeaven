@@ -6,6 +6,8 @@ import com.movtery.zalithlauncher.R
 import com.movtery.zalithlauncher.context.ContextExecutor
 import com.movtery.zalithlauncher.context.ContextExecutor.Companion.showToast
 import com.movtery.zalithlauncher.event.single.AccountUpdateEvent
+import com.movtery.zalithlauncher.feature.accounts.AccountUtils.Companion.elyLogin
+import com.movtery.zalithlauncher.feature.accounts.AccountUtils.Companion.isElyByAccount
 import com.movtery.zalithlauncher.feature.accounts.AccountUtils.Companion.isMicrosoftAccount
 import com.movtery.zalithlauncher.feature.accounts.AccountUtils.Companion.isNoLoginRequired
 import com.movtery.zalithlauncher.feature.accounts.AccountUtils.Companion.isOtherLoginAccount
@@ -69,6 +71,7 @@ object AccountsManager {
     ) {
         when {
             isNoLoginRequired(minecraftAccount) -> doneListener1.onLoginDone(minecraftAccount)
+            isElyByAccount(minecraftAccount) -> elyLogin(context, minecraftAccount, doneListener1, errorListener1)
             isOtherLoginAccount(minecraftAccount) -> otherLogin(context, minecraftAccount, doneListener1, errorListener1)
             isMicrosoftAccount(minecraftAccount) -> microsoftLogin(context, minecraftAccount, doneListener1, errorListener1)
         }
@@ -96,6 +99,10 @@ object AccountsManager {
 
     fun hasMicrosoftAccount(): Boolean = synchronized(accountsLock) {
         accounts.any(::isMicrosoftAccount)
+    }
+
+    fun hasElyByAccount(): Boolean = synchronized(accountsLock) {
+        accounts.any(::isElyByAccount)
     }
 
     private fun reloadInternal() {

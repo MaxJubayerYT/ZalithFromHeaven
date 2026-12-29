@@ -16,10 +16,12 @@ import com.movtery.zalithlauncher.R
 import com.movtery.zalithlauncher.databinding.FragmentModsBinding
 import com.movtery.zalithlauncher.feature.mod.ModToggleHandler
 import com.movtery.zalithlauncher.feature.mod.ModUtils
+import com.movtery.zalithlauncher.feature.mod.parser.ModParser
 import com.movtery.zalithlauncher.task.Task
 import com.movtery.zalithlauncher.task.TaskExecutors
 import com.movtery.zalithlauncher.ui.dialog.FilesDialog
 import com.movtery.zalithlauncher.ui.dialog.FilesDialog.FilesButton
+import com.movtery.zalithlauncher.ui.dialog.TipDialog
 import com.movtery.zalithlauncher.ui.subassembly.filelist.FileIcon
 import com.movtery.zalithlauncher.ui.subassembly.filelist.FileItemBean
 import com.movtery.zalithlauncher.ui.subassembly.filelist.FileSelectedListener
@@ -130,6 +132,11 @@ class ModsFragment : FragmentWithAnim(R.layout.fragment_mods) {
                     }
 
                     override fun onItemLongClick(file: File?, path: String?) {
+                        val modFile = file ?: return
+                        if (!modFile.isFile) return
+                        if (!(modFile.name.endsWith(ModUtils.JAR_FILE_SUFFIX) ||
+                                modFile.name.endsWith(ModUtils.DISABLE_JAR_FILE_SUFFIX))) return
+                        showModInfo(modFile)
                     }
                 })
 
@@ -241,6 +248,45 @@ class ModsFragment : FragmentWithAnim(R.layout.fragment_mods) {
         }
 
         startNewbieGuide()
+    }
+
+    private fun showModInfo(modFile: File) {
+        val dialog = ZHTools.showTaskRunningDialog(requireContext())
+        Task.runTask {
+            ModParser.parseSingleModFile(modFile)
+        }.ended(TaskExecutors.getAndroidUI()) { info ->
+            dialog.dismiss()
+            val enabled = modFile.name.endsWith(ModUtils.JAR_FILE_SUFFIX)
+            val message = if (info == null) {
+                getString(R.string.mod_info_parse_failed, modFile.name)
+            } else {
+                buildString {
+                    append(info.name)
+                    append("\n\n")
+                    append(getString(R.string.mod_info_id, info.id))
+                    append("\n")
+                    append(getString(R.string.mod_info_version, info.version))
+                    if (!info.authors.isNullOrEmpty()) {
+                        append("\n")
+                        append(getString(R.string.mod_info_authors, info.authors.joinToString(", ")))
+                    }
+                    if (!info.description.isNullOrBlank()) {
+                        append("\n\n")
+                        append(info.description)
+                    }
+                    append("\n\n")
+                    append(getString(if (enabled) R.string.mod_info_enabled else R.string.mod_info_disabled))
+                }
+            }
+            TipDialog.Builder(requireContext())
+                .setTitle(R.string.mod_info_title)
+                .setMessage(message)
+                .setConfirm(android.R.string.ok)
+                .showDialog()
+        }.onThrowable { e ->
+            dialog.dismiss()
+            Tools.showErrorRemote(e)
+        }.execute()
     }
 
     private fun startNewbieGuide() {

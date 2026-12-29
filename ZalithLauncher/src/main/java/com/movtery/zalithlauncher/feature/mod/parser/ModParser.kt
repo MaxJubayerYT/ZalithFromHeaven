@@ -28,6 +28,16 @@ class ModParser {
         /**
          * 获取当前版本的所有模组的模组信息
          */
+        /**
+         * Parses a single mod jar (fabric/quilt/forge descriptor) for display
+         * in the mods screen. Returns null when no descriptor is recognized.
+         * Blocking IO: call from a background task.
+         */
+        @JvmStatic
+        fun parseSingleModFile(modFile: File): ModInfo? {
+            return ModParser().parseModContents(modFile)
+        }
+
         @JvmStatic
         fun checkAllMods(minecraftVersion: Version, parserListener: ModParserListener) {
             File(minecraftVersion.getGameDir(), "mods").apply {

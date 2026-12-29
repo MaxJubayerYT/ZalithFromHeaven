@@ -60,6 +60,18 @@ class VersionManagerFragment : FragmentWithAnim(R.layout.fragment_version_manage
         return this
     }
 
+    private fun swapContentManageFragment(gameDirPath: File, type: String) {
+        val bundle = Bundle()
+        bundle.putString(ContentManageFragment.BUNDLE_GAME_DIR, gameDirPath.absolutePath)
+        bundle.putString(ContentManageFragment.BUNDLE_TYPE, type)
+        ZHTools.swapFragmentWithAnim(
+            this,
+            ContentManageFragment::class.java,
+            ContentManageFragment.TAG,
+            bundle
+        )
+    }
+
     private fun swapFilesFragment(lockPath: File, listPath: File) {
         val bundle = Bundle()
         bundle.putString(FilesFragment.BUNDLE_LOCK_PATH, lockPath.mustExists().absolutePath)
@@ -85,9 +97,9 @@ class VersionManagerFragment : FragmentWithAnim(R.layout.fragment_version_manage
                     ZHTools.swapFragmentWithAnim(this@VersionManagerFragment, ModsFragment::class.java, ModsFragment.TAG, bundle)
                 }
                 gamePath -> swapFilesFragment(gameDirPath, gameDirPath)
-                resourcePath -> swapFilesFragment(gameDirPath, File(gameDirPath, "/resourcepacks"))
-                worldPath -> swapFilesFragment(gameDirPath, File(gameDirPath, "/saves"))
-                shaderPath -> swapFilesFragment(gameDirPath, File(gameDirPath, "/shaderpacks"))
+                resourcePath -> swapContentManageFragment(gameDirPath, ContentManageFragment.TYPE_RESOURCE_PACKS)
+                worldPath -> swapContentManageFragment(gameDirPath, ContentManageFragment.TYPE_WORLDS)
+                shaderPath -> swapContentManageFragment(gameDirPath, ContentManageFragment.TYPE_SHADER_PACKS)
                 screenshotPath -> swapFilesFragment(gameDirPath, File(gameDirPath, "/screenshots"))
                 logsPath -> swapFilesFragment(gameDirPath, File(gameDirPath, "/logs"))
                 crashReportPath -> swapFilesFragment(gameDirPath, File(gameDirPath, "/crash-reports"))

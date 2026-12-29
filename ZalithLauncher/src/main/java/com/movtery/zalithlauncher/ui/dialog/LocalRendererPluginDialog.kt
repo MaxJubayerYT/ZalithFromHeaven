@@ -48,6 +48,35 @@ class LocalRendererPluginDialog(
                     rendererIdentifier.text = renderer.uniqueIdentifier
                     rendererName.text = renderer.displayName
                     rendererId.text = renderer.id
+                    val metaParts = ArrayList<String>()
+                    if (renderer.pluginVersionName.isNotBlank()) {
+                        metaParts += itemView.context.getString(
+                            R.string.setting_renderer_plugin_version,
+                            renderer.pluginVersionName
+                        )
+                    }
+                    val range = when {
+                        renderer.minMcVersion != null && renderer.maxMcVersion != null ->
+                            "${renderer.minMcVersion} ~ ${renderer.maxMcVersion}"
+                        renderer.minMcVersion != null -> ">= ${renderer.minMcVersion}"
+                        renderer.maxMcVersion != null -> "<= ${renderer.maxMcVersion}"
+                        else -> null
+                    }
+                    if (range != null) {
+                        metaParts += itemView.context.getString(
+                            R.string.setting_renderer_plugin_mc_range,
+                            range
+                        )
+                    }
+                    if (renderer.env.isNotEmpty()) {
+                        metaParts += itemView.context.getString(
+                            R.string.setting_renderer_plugin_env_count,
+                            renderer.env.size
+                        )
+                    }
+                    rendererMeta.text = metaParts.joinToString(" · ")
+                    rendererMeta.visibility =
+                        if (metaParts.isEmpty()) ViewGroup.GONE else ViewGroup.VISIBLE
 
                     delete.setOnClickListener {
                         TipDialog.Builder(binding.root.context)

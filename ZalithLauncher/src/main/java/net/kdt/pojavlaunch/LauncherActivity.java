@@ -39,12 +39,14 @@ import com.movtery.zalithlauncher.event.single.SwapToLoginEvent;
 import com.movtery.zalithlauncher.event.sticky.MinecraftVersionValueEvent;
 import com.movtery.zalithlauncher.event.value.AddFragmentEvent;
 import com.movtery.zalithlauncher.event.value.DownloadProgressKeyEvent;
+import com.movtery.zalithlauncher.event.value.ElyByLoginEvent;
 import com.movtery.zalithlauncher.event.value.InstallGameEvent;
 import com.movtery.zalithlauncher.event.value.InstallLocalModpackEvent;
 import com.movtery.zalithlauncher.event.value.LocalLoginEvent;
 import com.movtery.zalithlauncher.event.value.MicrosoftLoginEvent;
 import com.movtery.zalithlauncher.event.value.OtherLoginEvent;
 import com.movtery.zalithlauncher.feature.accounts.AccountType;
+import com.movtery.zalithlauncher.feature.accounts.elyby.ElyByAuth;
 import com.movtery.zalithlauncher.feature.accounts.AccountsManager;
 import com.movtery.zalithlauncher.feature.accounts.LocalAccountUtils;
 import com.movtery.zalithlauncher.feature.background.BackgroundManager;
@@ -70,6 +72,7 @@ import com.movtery.zalithlauncher.task.TaskExecutors;
 import com.movtery.zalithlauncher.ui.activity.BaseActivity;
 import com.movtery.zalithlauncher.ui.activity.ErrorActivity;
 import com.movtery.zalithlauncher.ui.dialog.EditTextDialog;
+import com.movtery.zalithlauncher.ui.dialog.TaskManagerDialog;
 import com.movtery.zalithlauncher.ui.dialog.TipDialog;
 import com.movtery.zalithlauncher.ui.fragment.AccountFragment;
 import com.movtery.zalithlauncher.ui.fragment.BaseFragment;
@@ -145,6 +148,16 @@ public class LauncherActivity extends BaseActivity {
         }
     };
 
+    private final TaskCountListener mTaskFabListener = taskCount -> {
+        TaskExecutors.runInUIThread(() -> updateTaskFab(taskCount));
+    };
+
+    private void updateTaskFab(int taskCount) {
+        if (binding == null) return;
+        binding.taskFabContainer.setVisibility(taskCount > 0 ? View.VISIBLE : View.GONE);
+        binding.taskBadge.setText(String.valueOf(taskCount));
+    }
+
     private ActivityResultLauncher<String> mRequestNotificationPermissionLauncher;
     private WeakReference<Runnable> mRequestNotificationPermissionRunnable;
 
@@ -169,7 +182,7 @@ public class LauncherActivity extends BaseActivity {
 
     @Subscribe(threadMode = ThreadMode.MAIN)
     public void event(LaunchGameEvent event) {
-        if (binding.progressLayout.hasProcesses()) {
+        if (ProgressKeeper.hasOngoingTasks()) {
             Toast.makeText(this, R.string.tasks_ongoing, Toast.LENGTH_LONG).show();
             return;
         }
@@ -220,6 +233,15 @@ public class LauncherActivity extends BaseActivity {
     }
 
     @Subscribe()
+    public void event(ElyByLoginEvent event) {
+        ElyByAuth.INSTANCE.createAccount(
+                this, event.getUri().getQueryParameter("code"),
+                AccountsManager.INSTANCE.getDoneListener(),
+                AccountsManager.INSTANCE.getErrorListener()
+        );
+    }
+
+    @Subscribe()
     public void event(OtherLoginEvent event) {
         Task.runTask(() -> {
                     event.getAccount().save();
@@ -251,7 +273,7 @@ public class LauncherActivity extends BaseActivity {
         InstallExtra installExtra = event.getInstallExtra();
         if (!installExtra.startInstall) return;
 
-        if (binding.progressLayout.hasProcesses()) {
+        if (ProgressKeeper.hasOngoingTasks()) {
             Toast.makeText(this, R.string.tasks_ongoing, Toast.LENGTH_LONG).show();
             return;
         }
@@ -319,11 +341,9 @@ public class LauncherActivity extends BaseActivity {
 
     @Subscribe()
     public void event(DownloadProgressKeyEvent event) {
-        if (event.getObserve()) {
-            binding.progressLayout.observe(event.getProgressKey());
-        } else {
-            binding.progressLayout.unObserve(event.getProgressKey());
-        }
+        // Progress keys no longer need a view observer: the task manager
+        // panel reads live state directly from ProgressKeeper. Kept as a
+        // no-op so existing progress-key producers keep working.
     }
 
     @Subscribe()
@@ -372,7 +392,8 @@ public class LauncherActivity extends BaseActivity {
 
         ProgressKeeper.addTaskCountListener(mDoubleLaunchPreventionListener);
         ProgressKeeper.addTaskCountListener((mProgressServiceKeeper = new ProgressServiceKeeper(this)));
-        ProgressKeeper.addTaskCountListener(binding.progressLayout);
+        ProgressKeeper.addTaskCountListener(mTaskFabListener);
+        binding.taskFab.setOnClickListener(v -> new TaskManagerDialog(this).show());
 
         new AsyncVersionList().getVersionList(versions -> EventBus.getDefault().postSticky(
                         new MinecraftVersionValueEvent(versions)),
@@ -449,12 +470,8 @@ public class LauncherActivity extends BaseActivity {
             binding.appTitleText.setText(shiftedString);
         });
 
-        binding.progressLayout.observe(ProgressLayout.DOWNLOAD_MINECRAFT);
-        binding.progressLayout.observe(ProgressLayout.UNPACK_RUNTIME);
-        binding.progressLayout.observe(ProgressLayout.INSTALL_RESOURCE);
-        binding.progressLayout.observe(ProgressLayout.LOGIN_ACCOUNT);
-        binding.progressLayout.observe(ProgressLayout.DOWNLOAD_VERSION_LIST);
-        binding.progressLayout.observe(ProgressLayout.CHECKING_MODS);
+        // The old bottom ProgressLayout is replaced by the task manager FAB
+        // (see updateTaskFab / TaskManagerDialog); no view observers needed.
 
         binding.noticeGotButton.setOnClickListener(v -> {
             setNotice(false);
@@ -503,8 +520,7 @@ public class LauncherActivity extends BaseActivity {
     @Override
     protected void onDestroy() {
         super.onDestroy();
-        binding.progressLayout.cleanUpObservers();
-        ProgressKeeper.removeTaskCountListener(binding.progressLayout);
+        ProgressKeeper.removeTaskCountListener(mTaskFabListener);
         ProgressKeeper.removeTaskCountListener(mProgressServiceKeeper);
 
         getSupportFragmentManager().unregisterFragmentLifecycleCallbacks(mFragmentCallbackListener);

@@ -32,6 +32,13 @@ public class AsyncVersionList {
             try {
                 if (!versionFile.exists() || (ZHTools.getCurrentTimeMillis() > versionFile.lastModified() + 86400000)) {
                     versionList = downloadVersionList(UrlManager.URL_MINECRAFT_VERSION_REPOS);
+                    if (versionList == null) {
+                        // Mojang endpoint unreachable and maybe no cache yet:
+                        // fall back to the BMCLAPI mirror of the same manifest
+                        // instead of delivering an empty version list.
+                        Logging.w("AsyncVersionList", "Primary version manifest failed, trying BMCLAPI mirror");
+                        versionList = downloadVersionList("https://bmclapi2.bangbang93.com/mc/game/version_manifest_v2.json");
+                    }
                 }
             } catch (Exception e) {
                 Logging.e("AsyncVersionList", "Refreshing version list failed :" + e);
@@ -71,7 +78,9 @@ public class AsyncVersionList {
             FileOutputStream fos = new FileOutputStream(PathManager.FILE_VERSION_LIST);
             fos.write(jsonString.getBytes());
             fos.close();
-        } catch (IOException e) {
+        } catch (Exception e) {
+            // Includes parse failures: returning null lets the caller try the
+            // next mirror / the on-disk cache instead of aborting the refresh.
             Logging.e("AsyncVersionList", Tools.printToString(e));
         }
         return list;

@@ -88,6 +88,11 @@
             </intent-filter>
         </activity>
         <activity
+            android:name="com.movtery.zalithlauncher.ui.activity.SkinManageActivity"
+            android:configChanges="keyboardHidden|orientation|screenSize|smallestScreenSize|screenLayout|keyboard|navigation"
+            android:exported="false"
+            android:screenOrientation="sensorLandscape" />
+        <activity
             android:name="net.kdt.pojavlaunch.MainActivity"
             android:configChanges="keyboardHidden|orientation|screenSize|smallestScreenSize|screenLayout|keyboard|navigation"
             android:launchMode="singleTop"

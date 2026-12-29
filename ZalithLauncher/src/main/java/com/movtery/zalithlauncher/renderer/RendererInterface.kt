@@ -38,4 +38,16 @@ interface RendererInterface {
      * 获取EGL名称
      */
     fun getRendererEGL(): String? = null
+
+    /**
+     * Minimum Minecraft version supported by this renderer (plugin V2),
+     * null when the renderer has no version restriction.
+     */
+    fun getMinMCVersion(): String? = null
+
+    /**
+     * Maximum Minecraft version supported by this renderer (plugin V2),
+     * null when the renderer has no version restriction.
+     */
+    fun getMaxMCVersion(): String? = null
 }

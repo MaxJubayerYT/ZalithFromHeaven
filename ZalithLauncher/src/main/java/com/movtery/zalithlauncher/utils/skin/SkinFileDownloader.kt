@@ -18,6 +18,15 @@ class SkinFileDownloader {
      */
     @Throws(Exception::class)
     fun yggdrasil(url: String, skinFile: File, uuid: String) {
+        yggdrasil(url, skinFile, null, uuid)
+    }
+
+    /**
+     * Downloads the profile skin and, when [capeFile] is given and the profile
+     * has a cape texture, the cape as well.
+     */
+    @Throws(Exception::class)
+    fun yggdrasil(url: String, skinFile: File, capeFile: File?, uuid: String) {
         val profileJson = DownloadUtils.downloadString("${url.removeSuffix("/")}/session/minecraft/profile/$uuid")
         val profileObject = Tools.GLOBAL_GSON.fromJson(profileJson, JsonObject::class.java)
         val properties = profileObject.get("properties").asJsonArray
@@ -26,9 +35,19 @@ class SkinFileDownloader {
         val value = StringUtils.decodeBase64(rawValue)
 
         val valueObject = Tools.GLOBAL_GSON.fromJson(value, JsonObject::class.java)
-        val skinUrl = valueObject.get("textures").asJsonObject.get("SKIN").asJsonObject.get("url").asString
+        val textures = valueObject.get("textures").asJsonObject
+        val skinUrl = textures.get("SKIN").asJsonObject.get("url").asString
 
         downloadSkin(skinUrl, skinFile)
+
+        if (capeFile != null) {
+            textures.get("CAPE")?.asJsonObject?.get("url")?.asString?.let { capeUrl ->
+                runCatching { downloadSkin(capeUrl, capeFile) }
+                    .onFailure { e ->
+                        Logging.e("SkinFileDownloader", "Failed to download cape file", e)
+                    }
+            }
+        }
     }
 
     private fun downloadSkin(url: String, skinFile: File) {

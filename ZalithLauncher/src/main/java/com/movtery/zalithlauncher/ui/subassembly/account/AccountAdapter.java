@@ -55,6 +55,8 @@ public class AccountAdapter extends RecyclerView.Adapter<AccountAdapter.Holder> 
 
         void onRefresh(MinecraftAccount account);
 
+        void onSkinClick(MinecraftAccount account);
+
         void onDelete(MinecraftAccount account);
     }
 
@@ -72,6 +74,7 @@ public class AccountAdapter extends RecyclerView.Adapter<AccountAdapter.Holder> 
             if (accountUpdateListener != null) {
                 itemView.setOnClickListener(v -> accountUpdateListener.onViewClick(account));
                 binding.refresh.setOnClickListener(v -> accountUpdateListener.onRefresh(account));
+                binding.skin.setOnClickListener(v -> accountUpdateListener.onSkinClick(account));
                 binding.delete.setOnClickListener(v -> accountUpdateListener.onDelete(account));
             }
 
@@ -81,6 +84,9 @@ public class AccountAdapter extends RecyclerView.Adapter<AccountAdapter.Holder> 
             if (AccountUtils.isMicrosoftAccount(account)) {
                 setButtonClickable(binding.refresh, true);
                 loginType = mContext.getString(R.string.account_microsoft_account);
+            } else if (AccountUtils.isElyByAccount(account)) {
+                setButtonClickable(binding.refresh, true);
+                loginType = mContext.getString(R.string.account_elyby_account);
             } else if (AccountUtils.isOtherLoginAccount(account)) {
                 setButtonClickable(binding.refresh, true);
                 loginType = account.accountType;

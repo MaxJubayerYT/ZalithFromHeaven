@@ -352,7 +352,7 @@ public final class JREUtils {
         RendererPlugin customRenderer = RendererPluginManager.getSelectedRendererPlugin();
 
         if (customRenderer != null) {
-            customRenderer.getDlopen().forEach(lib -> dlopen(customRenderer.getPath() + "/" + lib));
+            customRenderer.getDlopen().forEach(lib -> dlopen(lib.startsWith("/") ? lib : customRenderer.getPath() + "/" + lib));
         }
 
         if (!dlopen(rendererLib) && !dlopen(findInLdLibPath(rendererLib))) {
@@ -570,7 +570,9 @@ public final class JREUtils {
         else {
             RendererPlugin rendererPlugin = RendererPluginManager.getSelectedRendererPlugin();
             if (rendererPlugin != null) {
-                return rendererPlugin.getPath() + "/" + rendererPlugin.getGlName();
+                String glName = rendererPlugin.getGlName();
+                // V2 plugins may carry an absolute GL path; V1 uses a basename.
+                return glName.startsWith("/") ? glName : rendererPlugin.getPath() + "/" + glName;
             } else {
                 return Renderers.INSTANCE.getCurrentRenderer().getRendererLibrary();
             }

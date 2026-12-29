@@ -106,8 +106,16 @@ class LaunchArgs(
 
     private fun getMinecraftClientArgs(): Array<String> {
         val verArgMap: MutableMap<String, String> = ArrayMap()
-        verArgMap["auth_session"] = account.accessToken
-        verArgMap["auth_access_token"] = account.accessToken
+        val isElyBy = AccountUtils.isElyByAccount(account)
+        // Ely.by access tokens live only in the transient field (refreshed
+        // before launch); fall back to the persisted token just in case.
+        val authToken = if (isElyBy && !account.elyAccessToken.isNullOrBlank()) {
+            account.elyAccessToken
+        } else {
+            account.accessToken
+        }
+        verArgMap["auth_session"] = authToken
+        verArgMap["auth_access_token"] = authToken
         verArgMap["auth_player_name"] = account.username
         verArgMap["auth_uuid"] = account.profileId.replace("-", "")
         verArgMap["auth_xuid"] = account.xuid
@@ -116,7 +124,7 @@ class LaunchArgs(
         verArgMap["game_assets"] = ProfilePathHome.getAssetsHome()
         verArgMap["game_directory"] = gameDirPath.absolutePath
         verArgMap["user_properties"] = "{}"
-        verArgMap["user_type"] = "msa"
+        verArgMap["user_type"] = if (isElyBy) "mojang" else "msa"
         verArgMap["version_name"] = versionInfo.inheritsFrom ?: versionInfo.id
 
         setLauncherInfo(verArgMap)

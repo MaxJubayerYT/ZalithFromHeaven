@@ -68,6 +68,10 @@ object PluginLoader {
                         override fun getRendererLibrary(): String = rendererPlugin.glName
 
                         override fun getRendererEGL(): String = rendererPlugin.eglName
+
+                        override fun getMinMCVersion(): String? = rendererPlugin.minMcVersion
+
+                        override fun getMaxMCVersion(): String? = rendererPlugin.maxMcVersion
                     }
                 )
                 if (!isSuccess) failedToLoadList.add(rendererPlugin)
