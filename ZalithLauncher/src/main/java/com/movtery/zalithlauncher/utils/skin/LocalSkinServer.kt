@@ -152,7 +152,7 @@ object LocalSkinServer {
             while (true) {
                 val header = readLine(input)
                 if (header == null || header.isEmpty()) break
-                if (header.regionMatches(true, 0, "content-length:", 0, 15)) {
+                if (header.startsWith("content-length:", ignoreCase = true)) {
                     contentLength = runCatching {
                         header.substring(15).trim().toInt()
                     }.getOrDefault(0)

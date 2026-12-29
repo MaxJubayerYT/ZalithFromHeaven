@@ -93,7 +93,7 @@ object ThemeManager {
     }
 
     /** The HCT hue (0-360) of a color; palettes are picked by hue. */
-    fun hueOf(color: Int): Float = Hct.fromInt(color).hue
+    fun hueOf(color: Int): Double = Hct.fromInt(color).hue
 
     private fun applyHuePalette(activity: Activity, color: Int) {
         val overlay = getOverlay(activity, R.array.theme_hue_overlays, color)
@@ -128,7 +128,7 @@ object ThemeManager {
 
     private fun getOverlay(activity: Activity, arrayRes: Int, color: Int): Int {
         val count = 360 / HUE_STEP
-        val index = Math.round(hueOf(color) / HUE_STEP) % count
+        val index = (Math.round(hueOf(color) / HUE_STEP) % count).toInt()
         val overlays = activity.resources.obtainTypedArray(arrayRes)
         return try {
             overlays.getResourceId(index, 0)

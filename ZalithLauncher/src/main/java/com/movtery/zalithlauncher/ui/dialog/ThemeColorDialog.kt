@@ -32,7 +32,7 @@ class ThemeColorDialog(private val context: Context) {
 
     private fun initFromSettings() {
         val currentColor = AllSettings.launcherCustomColor.getValue()
-        binding.hueSlider.value = ThemeManager.hueOf(currentColor)
+        binding.hueSlider.value = ThemeManager.hueOf(currentColor).toFloat()
         binding.lightnessSlider.value =
             AllSettings.launcherCustomLightness.getValue().toFloat()
         binding.darknessSlider.value =
