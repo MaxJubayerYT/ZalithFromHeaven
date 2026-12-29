@@ -43,9 +43,9 @@
         <item name="colorErrorContainer">@color/colorErrorContainer</item>
         <item name="colorOnErrorContainer">@color/colorOnErrorContainer</item>
 
-        <item name="shapeAppearanceSmallComponent">@style/ShapeAppearance.ZFH.Small</item>
-        <item name="shapeAppearanceMediumComponent">@style/ShapeAppearance.ZFH.Medium</item>
-        <item name="shapeAppearanceLargeComponent">@style/ShapeAppearance.ZFH.Large</item>
+        <item name="shapeAppearanceSmallComponent">@style/ShapeAppearance_ZFH_Small</item>
+        <item name="shapeAppearanceMediumComponent">@style/ShapeAppearance_ZFH_Medium</item>
+        <item name="shapeAppearanceLargeComponent">@style/ShapeAppearance_ZFH_Large</item>
     </style>
 
     <style name="CustomDialogStyle" parent="Theme.AppCompat.Dialog">

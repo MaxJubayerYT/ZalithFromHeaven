@@ -149,6 +149,24 @@ Added on top, following the ZalithLauncher2 V2 format:
   aborting with an empty list. Newer version JSON schema additions are
   tolerated by Gson as before; bundled runtimes include JRE 8/17/21/25.
 
+## App version & in-app updates
+
+- App version is **1.0.0** (`launcher_version_code=10000`,
+  `launcher_version_name=1.0.0` in `ZalithLauncher/gradle.properties`).
+  Note this is a lower versionCode than upstream's last builds, so Android
+  will not update-install it over an upstream-signed install (different
+  signing key prevents that anyway) — fresh installs are unaffected.
+- The in-app updater now obeys this repository:
+  - it reads `launcher_version.json` from the root of this repo via
+    `api.github.com/repos/MaxJubayerYT/ZalithFromHeaven/contents/`
+    (`UrlManager.URL_GITHUB_HOME`), and
+  - downloads APKs from `releases/download/<versionCode>/ZalithFromHeaven-<versionName>[-<abi>].apk`
+    on this repo (`UpdateUtils.getDownloadUrl`).
+  - To publish an update: bump `version_code`/`version_name` in both
+    `launcher_version.json` and `gradle.properties`, create a GitHub Release
+    whose tag is the new versionCode, and attach the build APKs with the
+    names above (the release workflow's artifacts match these names).
+
 ## Known limitations / follow-ups
 
 - No local compile was run in the authoring environment (per maintainer

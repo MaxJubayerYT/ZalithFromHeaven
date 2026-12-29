@@ -163,8 +163,11 @@ class UpdateUtils {
         @JvmStatic
         fun getDownloadUrl(launcherVersion: LauncherVersion): String {
             val archModel = getArchModel()
-            return "https://github.com/ZalithLauncher/ZalithLauncher/releases/download/" +
-                    "${launcherVersion.versionCode}/ZalithLauncher-${launcherVersion.versionName}" +
+            // Release assets live on this repository: tag is the versionCode,
+            // asset names are ZalithFromHeaven-<versionName>[-<abi>].apk
+            // (exactly what the Gradle build outputs).
+            return "https://github.com/MaxJubayerYT/ZalithFromHeaven/releases/download/" +
+                    "${launcherVersion.versionCode}/ZalithFromHeaven-${launcherVersion.versionName}" +
                     "${(if (archModel != null) String.format("-%s", archModel) else "")}.apk"
         }
 

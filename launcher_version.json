@@ -1,0 +1,23 @@
+{
+  "version_code": 10000,
+  "version_name": "1.0.0",
+  "title": {
+    "en_us": "ZalithFromHeaven 1.0.0",
+    "zh_cn": "ZalithFromHeaven 1.0.0",
+    "zh_tw": "ZalithFromHeaven 1.0.0"
+  },
+  "description": {
+    "en_us": "First ZalithFromHeaven release.",
+    "zh_cn": "ZalithFromHeaven 首个正式版本。",
+    "zh_tw": "ZalithFromHeaven 首個正式版本。"
+  },
+  "published_at": "",
+  "file_size": {
+    "all": 0,
+    "arm": 0,
+    "arm64": 0,
+    "x86": 0,
+    "x86_64": 0
+  },
+  "pre_release": false
+}

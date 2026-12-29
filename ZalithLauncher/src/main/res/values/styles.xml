@@ -45,27 +45,27 @@
         <item name="colorErrorContainer">@color/colorErrorContainer</item>
         <item name="colorOnErrorContainer">@color/colorOnErrorContainer</item>
 
-        <item name="shapeAppearanceSmallComponent">@style/ShapeAppearance.ZFH.Small</item>
-        <item name="shapeAppearanceMediumComponent">@style/ShapeAppearance.ZFH.Medium</item>
-        <item name="shapeAppearanceLargeComponent">@style/ShapeAppearance.ZFH.Large</item>
+        <item name="shapeAppearanceSmallComponent">@style/ShapeAppearance_ZFH_Small</item>
+        <item name="shapeAppearanceMediumComponent">@style/ShapeAppearance_ZFH_Medium</item>
+        <item name="shapeAppearanceLargeComponent">@style/ShapeAppearance_ZFH_Large</item>
     </style>
 
-    <style name="ShapeAppearance.ZFH.Small">
+    <style name="ShapeAppearance_ZFH_Small">
         <item name="cornerFamily">rounded</item>
         <item name="cornerSize">@dimen/_12sdp</item>
     </style>
 
-    <style name="ShapeAppearance.ZFH.Medium">
+    <style name="ShapeAppearance_ZFH_Medium">
         <item name="cornerFamily">rounded</item>
         <item name="cornerSize">@dimen/_16sdp</item>
     </style>
 
-    <style name="ShapeAppearance.ZFH.Large">
+    <style name="ShapeAppearance_ZFH_Large">
         <item name="cornerFamily">rounded</item>
         <item name="cornerSize">@dimen/_24sdp</item>
     </style>
 
-    <style name="ShapeAppearance.ZFH.ExtraLarge">
+    <style name="ShapeAppearance_ZFH_ExtraLarge">
         <item name="cornerFamily">rounded</item>
         <item name="cornerSize">@dimen/_28sdp</item>
     </style>
