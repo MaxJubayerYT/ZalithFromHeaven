@@ -11,6 +11,7 @@ import com.movtery.zalithlauncher.databinding.SettingsFragmentLauncherBinding
 import com.movtery.zalithlauncher.event.single.PageOpacityChangeEvent
 import com.movtery.zalithlauncher.feature.update.UpdateUtils
 import com.movtery.zalithlauncher.setting.AllSettings
+import com.movtery.zalithlauncher.ui.dialog.ThemeColorDialog
 import com.movtery.zalithlauncher.ui.fragment.CustomBackgroundFragment
 import com.movtery.zalithlauncher.ui.fragment.FragmentWithAnim
 import com.movtery.zalithlauncher.ui.fragment.settings.wrapper.BaseSettingsWrapper
@@ -98,6 +99,25 @@ class LauncherSettingsFragment() : AbstractSettingsFragment(R.layout.settings_fr
             binding.launcherThemeValue,
             R.array.launcher_theme_names, R.array.launcher_theme_values
         ).setRequiresReboot()
+
+        // Color palettes apply live (no reboot needed).
+        ListSettingsWrapper(
+            context,
+            AllSettings.launcherColorSource,
+            binding.launcherColorSourceLayout,
+            binding.launcherColorSourceTitle,
+            binding.launcherColorSourceValue,
+            R.array.launcher_color_source_names, R.array.launcher_color_source_values
+        ).apply {
+            onValueChanged = { requireActivity().recreate() }
+        }
+
+        BaseSettingsWrapper(
+            context,
+            binding.customThemeColorLayout
+        ) {
+            ThemeColorDialog(requireContext()).showDialog()
+        }
 
         BaseSettingsWrapper(
             context,

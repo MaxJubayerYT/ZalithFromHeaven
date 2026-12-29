@@ -16,9 +16,8 @@ import com.movtery.zalithlauncher.feature.customprofilepath.ProfilePathManager;
 import com.movtery.zalithlauncher.plugins.PluginLoader;
 import com.movtery.zalithlauncher.renderer.Renderers;
 import com.movtery.zalithlauncher.setting.AllSettings;
-import com.google.android.material.color.DynamicColors;
-
 import com.movtery.zalithlauncher.utils.StoragePermissionsUtils;
+import com.movtery.zalithlauncher.utils.theme.ThemeManager;
 
 import net.kdt.pojavlaunch.MissingStorageActivity;
 import net.kdt.pojavlaunch.Tools;
@@ -35,9 +34,10 @@ public abstract class BaseActivity extends AppCompatActivity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
-        // Dynamic color (Android 12+ wallpaper palette) for Material3 components.
-        // No-op on older APIs; custom @color layouts keep the brand palette.
-        DynamicColors.applyToActivityIfAvailable(this);
+        // Color source from ThemeManager (dynamic wallpaper colors on
+        // Android 12+, a preset palette, a custom hue palette, or the
+        // static default). Must run before setContentView in subclasses.
+        ThemeManager.applyColors(this);
         super.onCreate(savedInstanceState);
         LocaleHelper.Companion.setLocale(this);
         Tools.setFullscreen(this);

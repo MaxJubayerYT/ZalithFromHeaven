@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Adapted from CopperLauncher/Copper-Android (LGPL-3.0): generated Material 3 tonal palettes. -->
+    <array name="theme_hue_overlays">
+        <item>@style/ThemeOverlay.ZFH.Hue0</item>
+        <item>@style/ThemeOverlay.ZFH.Hue10</item>
+        <item>@style/ThemeOverlay.ZFH.Hue20</item>
+        <item>@style/ThemeOverlay.ZFH.Hue30</item>
+        <item>@style/ThemeOverlay.ZFH.Hue40</item>
+        <item>@style/ThemeOverlay.ZFH.Hue50</item>
+        <item>@style/ThemeOverlay.ZFH.Hue60</item>
+        <item>@style/ThemeOverlay.ZFH.Hue70</item>
+        <item>@style/ThemeOverlay.ZFH.Hue80</item>
+        <item>@style/ThemeOverlay.ZFH.Hue90</item>
+        <item>@style/ThemeOverlay.ZFH.Hue100</item>
+        <item>@style/ThemeOverlay.ZFH.Hue110</item>
+        <item>@style/ThemeOverlay.ZFH.Hue120</item>
+        <item>@style/ThemeOverlay.ZFH.Hue130</item>
+        <item>@style/ThemeOverlay.ZFH.Hue140</item>
+        <item>@style/ThemeOverlay.ZFH.Hue150</item>
+        <item>@style/ThemeOverlay.ZFH.Hue160</item>
+        <item>@style/ThemeOverlay.ZFH.Hue170</item>
+        <item>@style/ThemeOverlay.ZFH.Hue180</item>
+        <item>@style/ThemeOverlay.ZFH.Hue190</item>
+        <item>@style/ThemeOverlay.ZFH.Hue200</item>
+        <item>@style/ThemeOverlay.ZFH.Hue210</item>
+        <item>@style/ThemeOverlay.ZFH.Hue220</item>
+        <item>@style/ThemeOverlay.ZFH.Hue230</item>
+        <item>@style/ThemeOverlay.ZFH.Hue240</item>
+        <item>@style/ThemeOverlay.ZFH.Hue250</item>
+        <item>@style/ThemeOverlay.ZFH.Hue260</item>
+        <item>@style/ThemeOverlay.ZFH.Hue270</item>
+        <item>@style/ThemeOverlay.ZFH.Hue280</item>
+        <item>@style/ThemeOverlay.ZFH.Hue290</item>
+        <item>@style/ThemeOverlay.ZFH.Hue300</item>
+        <item>@style/ThemeOverlay.ZFH.Hue310</item>
+        <item>@style/ThemeOverlay.ZFH.Hue320</item>
+        <item>@style/ThemeOverlay.ZFH.Hue330</item>
+        <item>@style/ThemeOverlay.ZFH.Hue340</item>
+        <item>@style/ThemeOverlay.ZFH.Hue350</item>
+    </array>
+</resources>

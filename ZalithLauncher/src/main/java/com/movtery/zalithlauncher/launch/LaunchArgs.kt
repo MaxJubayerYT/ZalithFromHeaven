@@ -9,6 +9,7 @@ import com.movtery.zalithlauncher.feature.version.Version
 import com.movtery.zalithlauncher.utils.ZHTools
 import com.movtery.zalithlauncher.utils.path.LibPath
 import com.movtery.zalithlauncher.utils.path.PathManager
+import com.movtery.zalithlauncher.utils.skin.LocalSkinServer
 import net.kdt.pojavlaunch.AWTCanvasView
 import net.kdt.pojavlaunch.JMinecraftVersionList
 import net.kdt.pojavlaunch.Tools
@@ -49,6 +50,15 @@ class LaunchArgs(
 
     private fun getJavaArgs(): List<String> {
         val argsList: MutableList<String> = ArrayList()
+
+        // Offline/local accounts with a launcher-local skin or cape: serve
+        // them through the loopback LocalSkinServer via authlib-injector
+        // (Copper-style offline skin support). No-op without a skin/cape.
+        if (AccountUtils.isNoLoginRequired(account) && LibPath.AUTHLIB_INJECTOR.exists()) {
+            LocalSkinServer.prepare(account)?.let { injectorUrl ->
+                argsList.add("-javaagent:${LibPath.AUTHLIB_INJECTOR.absolutePath}=$injectorUrl")
+            }
+        }
 
         if (AccountUtils.isOtherLoginAccount(account)) {
             if (account.otherBaseUrl.contains("auth.mc-user.com")) {
@@ -124,7 +134,10 @@ class LaunchArgs(
         verArgMap["game_assets"] = ProfilePathHome.getAssetsHome()
         verArgMap["game_directory"] = gameDirPath.absolutePath
         verArgMap["user_properties"] = "{}"
-        verArgMap["user_type"] = if (isElyBy) "mojang" else "msa"
+        val localSkinActive = AccountUtils.isNoLoginRequired(account) &&
+            LibPath.AUTHLIB_INJECTOR.exists() &&
+            (account.skinFile.exists() || account.capeFile.exists())
+        verArgMap["user_type"] = if (isElyBy || localSkinActive) "mojang" else "msa"
         verArgMap["version_name"] = versionInfo.inheritsFrom ?: versionInfo.id
 
         setLauncherInfo(verArgMap)

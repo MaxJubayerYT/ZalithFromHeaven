@@ -164,6 +164,18 @@ class AllSettings {
         val launcherTheme = StringSettingUnit("launcherTheme", "system")
 
         @JvmStatic
+        val launcherColorSource = StringSettingUnit("launcherColorSource", "default")
+
+        @JvmStatic
+        val launcherCustomColor = IntSettingUnit("launcherCustomColor", 0xFFB87333.toInt())
+
+        @JvmStatic
+        val launcherCustomLightness = IntSettingUnit("launcherCustomLightness", 0)
+
+        @JvmStatic
+        val launcherCustomDarkness = IntSettingUnit("launcherCustomDarkness", 0)
+
+        @JvmStatic
         val animation = BooleanSettingUnit("animation", true)
 
         @JvmStatic

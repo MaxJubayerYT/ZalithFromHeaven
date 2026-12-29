@@ -1,11 +1,15 @@
 package com.movtery.zalithlauncher.ui.fragment
 
+import android.content.res.ColorStateList
+import android.graphics.Bitmap
 import android.net.Uri
 import android.os.Bundle
 import android.text.format.Formatter
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.AdapterView
+import android.widget.ArrayAdapter
 import android.widget.Toast
 import androidx.activity.result.ActivityResultLauncher
 import androidx.recyclerview.widget.LinearLayoutManager
@@ -16,11 +20,14 @@ import com.movtery.zalithlauncher.R
 import com.movtery.zalithlauncher.databinding.FragmentContentManageBinding
 import com.movtery.zalithlauncher.databinding.ItemContentManageBinding
 import com.movtery.zalithlauncher.feature.log.Logging
+import com.movtery.zalithlauncher.feature.version.Version
+import com.movtery.zalithlauncher.feature.version.VersionsManager
 import com.movtery.zalithlauncher.feature.world.LevelDatParser
 import com.movtery.zalithlauncher.task.Task
 import com.movtery.zalithlauncher.task.TaskExecutors
 import com.movtery.zalithlauncher.ui.dialog.TipDialog
 import com.movtery.zalithlauncher.utils.ZHTools
+import com.movtery.zalithlauncher.utils.content.ContentIconLoader
 import com.movtery.zalithlauncher.utils.file.FileTools
 import net.kdt.pojavlaunch.Tools
 import net.kdt.pojavlaunch.contracts.OpenDocumentWithExtension
@@ -61,13 +68,15 @@ class ContentManageFragment : FragmentWithAnim(R.layout.fragment_content_manage)
         val displayName: String,
         val file: File,
         val enabled: Boolean,
-        val meta: String
+        val meta: String,
+        val icon: Bitmap? = null
     )
 
     private lateinit var binding: FragmentContentManageBinding
     private lateinit var gameDir: File
     private var type: String = TYPE_RESOURCE_PACKS
     private val items: MutableList<ContentItem> = ArrayList()
+    private var installedVersions: List<Version> = emptyList()
     private lateinit var adapter: ContentAdapter
     private lateinit var openDocumentLauncher: ActivityResultLauncher<Any>
 
@@ -120,7 +129,64 @@ class ContentManageFragment : FragmentWithAnim(R.layout.fragment_content_manage)
         }
 
         typeDir().mkdirs()
+        loadVersions()
         loadItems()
+    }
+
+    /**
+     * Version switcher: content is managed per installed Minecraft version,
+     * switching the spinner retargets this screen at that version's game
+     * directory (Copper-style instance content switching).
+     */
+    private fun loadVersions() {
+        binding.versionSpinner.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
+            override fun onItemSelected(parent: AdapterView<*>?, view: View?, position: Int, id: Long) {
+                val version = installedVersions.getOrNull(position) ?: return
+                val targetDir = version.getGameDir()
+                if (targetDir.absolutePath != gameDir.absolutePath) {
+                    gameDir = targetDir
+                    typeDir().mkdirs()
+                    loadItems()
+                }
+            }
+
+            override fun onNothingSelected(parent: AdapterView<*>?) = Unit
+        }
+        Task.runTask {
+            VersionsManager.refresh(TAG)
+            var list = VersionsManager.getVersions()
+            var waited = 0
+            while (list.isEmpty() && waited < 15) {
+                Thread.sleep(200)
+                list = VersionsManager.getVersions()
+                waited++
+            }
+            list
+        }.ended(TaskExecutors.getAndroidUI()) { list ->
+            installedVersions = list.orEmpty()
+            if (installedVersions.isEmpty()) {
+                binding.versionSpinner.visibility = View.GONE
+                return@ended
+            }
+            binding.versionSpinner.visibility = View.VISIBLE
+            val names = installedVersions.map { it.getVersionName() }
+            binding.versionSpinner.adapter = ArrayAdapter(
+                requireContext(),
+                android.R.layout.simple_spinner_dropdown_item,
+                names
+            )
+            val initialIndex = installedVersions.indexOfFirst {
+                it.getGameDir().absolutePath == gameDir.absolutePath
+            }.takeIf { it >= 0 }
+                ?: installedVersions.indexOfFirst {
+                    it.getVersionName() == VersionsManager.getCurrentVersion()?.getVersionName()
+                }.takeIf { it >= 0 }
+                ?: 0
+            binding.versionSpinner.setSelection(initialIndex)
+        }.onThrowable { e ->
+            Logging.e(TAG, "Failed to load versions for switcher", e)
+            binding.versionSpinner.visibility = View.GONE
+        }.execute()
     }
 
     private fun typeDir(): File = File(gameDir, type)
@@ -166,7 +232,7 @@ class ContentManageFragment : FragmentWithAnim(R.layout.fragment_content_manage)
                 }
                 val meta = "${Formatter.formatShortFileSize(requireContext(), size)} · " +
                     dateFormat.format(Date(entry.lastModified()))
-                ContentItem(displayName, entry, !disabled, meta)
+                ContentItem(displayName, entry, !disabled, meta, ContentIconLoader.loadLocalIcon(entry))
             }
     }
 
@@ -200,7 +266,8 @@ class ContentManageFragment : FragmentWithAnim(R.layout.fragment_content_manage)
                         displayName = info?.levelName?.takeIf { it.isNotBlank() } ?: worldDir.name,
                         file = worldDir,
                         enabled = enabled,
-                        meta = parts.joinToString(" · ")
+                        meta = parts.joinToString(" · "),
+                        icon = ContentIconLoader.loadLocalIcon(worldDir)
                     )
                 }
         }
@@ -366,6 +433,23 @@ class ContentManageFragment : FragmentWithAnim(R.layout.fragment_content_manage)
                 itemBinding.apply {
                     contentName.text = item.displayName
                     contentMeta.text = item.meta
+                    if (item.icon != null) {
+                        contentIcon.setImageBitmap(item.icon)
+                        contentIcon.imageTintList = null
+                    } else {
+                        contentIcon.setImageResource(
+                            when (type) {
+                                TYPE_SHADER_PACKS -> R.drawable.ic_content_shader
+                                TYPE_WORLDS -> R.drawable.ic_content_world
+                                else -> R.drawable.ic_content_pack
+                            }
+                        )
+                        val typedValue = android.util.TypedValue()
+                        itemBinding.root.context.theme.resolveAttribute(
+                            com.google.android.material.R.attr.colorPrimary, typedValue, true
+                        )
+                        contentIcon.imageTintList = ColorStateList.valueOf(typedValue.data)
+                    }
                     enableSwitch.isChecked = item.enabled
                     enableSwitch.setOnCheckedChangeListener { _, checked ->
                         if (checked != item.enabled) {

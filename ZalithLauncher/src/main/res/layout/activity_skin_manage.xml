@@ -9,7 +9,7 @@
         android:id="@+id/title_layout"
         android:layout_width="match_parent"
         android:layout_height="@dimen/_40sdp"
-        android:background="@color/background_menu_top"
+        android:background="?attr/colorSurfaceContainer"
         app:layout_constraintTop_toTopOf="parent">
 
         <ImageButton
@@ -24,7 +24,7 @@
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent"
-            app:tint="#FFFFFF" />
+            app:tint="?attr/colorOnSurfaceVariant" />
 
         <TextView
             android:id="@+id/title_text"
@@ -32,7 +32,7 @@
             android:layout_height="wrap_content"
             android:layout_marginStart="@dimen/_8sdp"
             android:text="@string/skin_manage_title"
-            android:textColor="@color/menu_bar_text"
+            android:textColor="?attr/colorOnSurface"
             android:textSize="@dimen/_16ssp"
             android:textStyle="bold"
             app:layout_constraintBottom_toBottomOf="parent"
@@ -86,6 +86,52 @@
                 android:textSize="@dimen/_13ssp" />
 
             <TextView
+                android:id="@+id/library_label"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/_16sdp"
+                android:text="@string/skin_library_title"
+                android:textColor="?attr/colorOnSurface"
+                android:textSize="@dimen/_14ssp"
+                android:textStyle="bold"
+                android:visibility="gone" />
+
+            <Spinner
+                android:id="@+id/library_spinner"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/_8sdp"
+                android:background="@drawable/background_card"
+                android:padding="@dimen/_8sdp"
+                android:visibility="gone" />
+
+            <LinearLayout
+                android:id="@+id/library_buttons_layout"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/_8sdp"
+                android:orientation="horizontal"
+                android:visibility="gone">
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/library_save_button"
+                    style="@style/Widget.Material3.Button.OutlinedButton"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="@string/skin_library_save" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/library_delete_button"
+                    style="@style/Widget.Material3.Button.OutlinedButton"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="@dimen/_8sdp"
+                    android:layout_weight="1"
+                    android:text="@string/skin_library_delete" />
+            </LinearLayout>
+
+            <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/_12sdp"
@@ -94,28 +140,30 @@
                 android:textSize="@dimen/_14ssp"
                 android:textStyle="bold" />
 
-            <RadioGroup
+            <com.google.android.material.button.MaterialButtonToggleGroup
                 android:id="@+id/model_group"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/_4sdp"
-                android:orientation="horizontal">
+                android:layout_marginTop="@dimen/_8sdp"
+                app:selectionRequired="true"
+                app:singleSelection="true">
 
-                <RadioButton
+                <com.google.android.material.button.MaterialButton
                     android:id="@+id/model_classic"
-                    android:layout_width="wrap_content"
+                    style="@style/Widget.Material3.Button.OutlinedButton"
+                    android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:text="@string/skin_model_classic"
-                    android:textColor="?attr/colorOnSurface" />
+                    android:layout_weight="1"
+                    android:text="@string/skin_model_classic" />
 
-                <RadioButton
+                <com.google.android.material.button.MaterialButton
                     android:id="@+id/model_slim"
-                    android:layout_width="wrap_content"
+                    style="@style/Widget.Material3.Button.OutlinedButton"
+                    android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:layout_marginStart="@dimen/_16sdp"
-                    android:text="@string/skin_model_slim"
-                    android:textColor="?attr/colorOnSurface" />
-            </RadioGroup>
+                    android:layout_weight="1"
+                    android:text="@string/skin_model_slim" />
+            </com.google.android.material.button.MaterialButtonToggleGroup>
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/import_button"

@@ -59,6 +59,24 @@ class MorphingLoadingView @JvmOverloads constructor(
 
     override fun onAttachedToWindow() {
         super.onAttachedToWindow()
+        startAnimating()
+    }
+
+    override fun onDetachedFromWindow() {
+        stopAnimating()
+        super.onDetachedFromWindow()
+    }
+
+    override fun onVisibilityChanged(changedView: View, visibility: Int) {
+        super.onVisibilityChanged(changedView, visibility)
+        if (visibility == VISIBLE) {
+            startAnimating()
+        } else {
+            stopAnimating()
+        }
+    }
+
+    private fun startAnimating() {
         if (animator == null) {
             animator = ValueAnimator.ofFloat(0f, 1f).apply {
                 duration = LOOP_DURATION_MS
@@ -73,10 +91,9 @@ class MorphingLoadingView @JvmOverloads constructor(
         if (!animator!!.isRunning) animator!!.start()
     }
 
-    override fun onDetachedFromWindow() {
+    private fun stopAnimating() {
         animator?.cancel()
         animator = null
-        super.onDetachedFromWindow()
     }
 
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {

@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Sun icon for shader packs. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M12,8.5 a3.5,3.5 0 1,0 0,7 a3.5,3.5 0 1,0 0,-7" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M11,2 h2 v4 h-2 Z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M11,18 h2 v4 h-2 Z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M2,11 h4 v2 h-4 Z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M18,11 h4 v2 h-4 Z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M16.4,4.3 h2.8 v2.8 h-2.8 Z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M4.8,4.3 h2.8 v2.8 h-2.8 Z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M16.4,16.9 h2.8 v2.8 h-2.8 Z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M4.8,16.9 h2.8 v2.8 h-2.8 Z" />
+</vector>

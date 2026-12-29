@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!--
+        Material 3 Expressive widget styles, adapted from
+        CopperLauncher/Copper-Android (LGPL-3.0), res/values/styles_expressive.xml.
+        The AppTheme points every widget type at these styles, so existing
+        screens get the expressive look without per-view styling.
+        (Copper's press-answer animator item was dropped: it needs a custom
+        theme attribute this project does not define.)
+    -->
+
+    <!-- Buttons: tall pills with a roomy label -->
+    <style name="Widget.ZFH.Button" parent="Widget.Material3.Button">
+        <item name="android:minHeight">48dp</item>
+        <item name="android:paddingStart">24dp</item>
+        <item name="android:paddingEnd">24dp</item>
+        <item name="android:letterSpacing">0</item>
+    </style>
+
+    <style name="Widget.ZFH.Button.TonalButton" parent="Widget.Material3.Button.TonalButton">
+        <item name="android:minHeight">48dp</item>
+        <item name="android:paddingStart">24dp</item>
+        <item name="android:paddingEnd">24dp</item>
+        <item name="android:letterSpacing">0</item>
+    </style>
+
+    <style name="Widget.ZFH.Button.OutlinedButton" parent="Widget.Material3.Button.OutlinedButton">
+        <item name="android:minHeight">48dp</item>
+        <item name="android:paddingStart">24dp</item>
+        <item name="android:paddingEnd">24dp</item>
+        <item name="android:letterSpacing">0</item>
+    </style>
+
+    <!-- Cards: tonal, no outline, large corners -->
+    <style name="Widget.ZFH.CardView" parent="Widget.Material3.CardView.Filled">
+        <item name="shapeAppearance">@style/ShapeAppearance_ZFH_Large</item>
+        <item name="cardBackgroundColor">?attr/colorSurfaceContainerHigh</item>
+        <item name="cardElevation">0dp</item>
+        <item name="strokeWidth">0dp</item>
+    </style>
+
+    <!-- Text fields: outlined with soft corners -->
+    <style name="Widget.ZFH.TextInputLayout" parent="Widget.Material3.TextInputLayout.OutlinedBox">
+        <item name="boxCornerRadiusTopStart">16dp</item>
+        <item name="boxCornerRadiusTopEnd">16dp</item>
+        <item name="boxCornerRadiusBottomStart">16dp</item>
+        <item name="boxCornerRadiusBottomEnd">16dp</item>
+    </style>
+
+    <!-- Chips -->
+    <style name="Widget.ZFH.Chip" parent="Widget.Material3.Chip.Assist">
+        <item name="shapeAppearance">@style/ShapeAppearance_ZFH_Small</item>
+    </style>
+
+    <style name="Widget.ZFH.Chip.Filter" parent="Widget.Material3.Chip.Filter">
+        <item name="shapeAppearance">@style/ShapeAppearance_ZFH_Small</item>
+    </style>
+
+    <!-- Switches -->
+    <style name="Widget.ZFH.MaterialSwitch" parent="Widget.Material3.CompoundButton.MaterialSwitch" />
+
+    <!-- SeekBars -->
+    <style name="Widget.ZFH.SeekBar" parent="Widget.AppCompat.SeekBar">
+        <item name="android:progressTint">?attr/colorPrimary</item>
+        <item name="android:progressBackgroundTint">?attr/colorSurfaceContainerHighest</item>
+        <item name="android:secondaryProgressTint">?attr/colorPrimaryContainer</item>
+        <item name="android:thumbTint">?attr/colorPrimary</item>
+    </style>
+
+    <!-- Progress: thick rounded bars -->
+    <style name="Widget.ZFH.LinearProgress" parent="Widget.Material3.LinearProgressIndicator">
+        <item name="trackThickness">8dp</item>
+        <item name="trackCornerRadius">4dp</item>
+    </style>
+</resources>

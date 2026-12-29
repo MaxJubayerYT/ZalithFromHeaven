@@ -34,7 +34,11 @@
 - [x] Skin &amp; cape manager: full model preview (classic/slim), local skin import, cape preview, and skin upload for Microsoft accounts.
 - [x] Centralized content managers for resource packs, shader packs and worlds (enable/disable, import, delete, world info read from `level.dat`), plus mod information on long-press in the mods screen.
 - [x] Renderer Plugin V2 support (ZalithLauncher2-style JSON configs, `**|​` native paths, typed env entries, min/max Minecraft version filtering, import-time validation) on top of the existing plugin system.
-- [x] Task manager button (replaces the bottom progress bar) showing live and recently finished background tasks.
+- [x] Task manager button in the top bar (next to download/settings, with a running-count badge) showing live and recently finished background tasks.
+- [x] Theme manager ported from Copper: wallpaper dynamic colors, 10 preset palettes, and a custom color picker (hue + accent lightness + background darkness) — all generated Material 3 tonal palettes, applied live without reboot.
+- [x] Material 3 Expressive widget styles throughout (tall pill buttons, tonal cards, chips, switches, sliders, thick progress bars) and morphing loading indicators on splash/download screens.
+- [x] Offline account skin support: local accounts' skins/capes are served to the game by a loopback skin server via authlib-injector, with a local skin library in the skin manager.
+- [x] Content managers gained per-version switching and content icons (pack/world/mod embedded icons).
 - [x] Rebuilt GitHub Actions CI: keyless debug builds on push/PR with APK artifacts, manual signed release workflow.
 
 <h2 align="center">Screenshots</h2>
@@ -73,3 +77,4 @@ This project uses several useful code libraries. Special thanks to them!
 >- [TapTargetView](https://github.com/KeepSafe/TapTargetView) (for creating onboarding guides): [Apache License 2.0](https://github.com/KeepSafe/TapTargetView/blob/master/LICENSE)
 >- [MojoLauncher](https://github.com/MojoLauncher/MojoLauncher) (Ely.by OAuth flow adapted for the Ely.by account provider): [GPL-3.0 License](https://github.com/MojoLauncher/MojoLauncher/blob/main/LICENSE)
 >- [ZalithLauncher 2](https://github.com/ZalithLauncher/ZalithLauncher2) (Renderer Plugin V2 config format and Material 3 design references): [GPL-3.0 License](https://github.com/ZalithLauncher/ZalithLauncher2/blob/main/LICENSE)
+>- [CopperLauncher/Copper-Android](https://github.com/CopperLauncher/Copper-Android) (theme manager + generated tonal palettes, expressive widget styles, offline local skin server and skin library, content icons — adapted): [LGPL-3.0 License](https://github.com/CopperLauncher/Copper-Android/blob/main/LICENSE)

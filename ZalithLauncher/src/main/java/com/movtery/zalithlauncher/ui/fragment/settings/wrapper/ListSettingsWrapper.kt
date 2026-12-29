@@ -19,6 +19,9 @@ class ListSettingsWrapper(
     val entryValues: Array<String>
 ) : AbstractSettingsWrapper(mainView) {
 
+    /** Optional callback invoked after a new value is saved (e.g. live theme switch). */
+    var onValueChanged: ((String) -> Unit)? = null
+
     constructor(
         context: Context,
         unit: StringSettingUnit,
@@ -48,6 +51,7 @@ class ListSettingsWrapper(
                     unit.put(selectedValue).save()
                     updateListViewValue()
                     checkShowRebootDialog(context)
+                    onValueChanged?.invoke(selectedValue)
                 }
                 dialog.dismiss()
             }

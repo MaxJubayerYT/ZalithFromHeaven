@@ -167,6 +167,57 @@ Added on top, following the ZalithLauncher2 V2 format:
     whose tag is the new versionCode, and attach the build APKs with the
     names above (the release workflow's artifacts match these names).
 
+## Copper port round
+
+Ported from [CopperLauncher/Copper-Android](https://github.com/CopperLauncher/Copper-Android)
+(MojoLauncher lineage, LGPL-3.0 — adapted, not copied wholesale into the
+View architecture):
+
+- **Package name**: installed package is now `com.maxjubayeryt.zfh`
+  (`applicationId` in `ZalithLauncher/build.gradle.kts`, incl. the storage
+  provider authority). Source packages/JNI bindings intentionally keep the
+  legacy `com.movtery.zalithlauncher` namespace: every Java class and all
+  `Java_*` native symbols are tied to it, and the namespace only affects
+  generated `R`/`BuildConfig` classes, not the installed identity.
+- **Theme manager** (`utils/theme/ThemeManager.kt`): Copper's model —
+  color source setting (dynamic wallpaper / default / custom / 10 presets)
+  applied via pre-generated Material 3 tonal-spot hue overlays
+  (`res/values/theme_*_overlays.xml`, renamed `ThemeOverlay.ZFH.*`) plus
+  accent-lightness/background-darkness tone overlays, picked by HCT hue.
+  Key launcher palette colors (`background_app`, `primary_text`, dialog
+  surface, card surface) now resolve through theme attributes so presets
+  recolor the whole app, not just Material components. Switching recreates
+  the activity live (new `ListSettingsWrapper.onValueChanged` hook);
+  light/dark mode remains the existing `launcherTheme` setting. Custom
+  colors are picked in `ThemeColorDialog` (hue/lightness/darkness sliders).
+- **Expressive widgets** (`res/values/styles_expressive.xml`, adapted):
+  tall pill buttons, tonal filled cards, chips, switches, sliders and thick
+  rounded progress indicators wired as theme defaults, rounder shape scale
+  (8/14/20/28/36dp). This is also why the UI previously "didn't look
+  Material 3" on Android 9: dynamic color is API 31+ only, and most surfaces
+  were custom AppCompat-era drawables — top bars/cards now use M3 surface
+  roles and component styles on every API level.
+- **Task button**: moved from the bottom FAB into the top bar between the
+  download and settings buttons; the badge shows the running count, the
+  button is always reachable (panel also lists finished history).
+- **Morphing loading** indicator now also drives the download screens'
+  loading card and the about/sponsor loading state (visibility-aware
+  start/stop), in addition to splash.
+- **Content management upgrades**: version switcher spinner in the content
+  manager (retargets packs/shaders/worlds at any installed version), and
+  content icons (`utils/content/ContentIconLoader.kt`) — `pack.png` /
+  `icon.png` for packs and worlds, embedded fabric/forge mod icons for
+  jars, with themed vector fallbacks.
+- **Offline account skins**: Copper's loopback Yggdrasil server ported as
+  `utils/skin/LocalSkinServer.kt` (signed textures profile, hasJoined/join,
+  profile lookup, texture hosting, RSA key generated once). Local accounts
+  with a selected skin/cape launch through authlib-injector pointing at
+  `http://127.0.0.1:<port>` with `user_type=mojang`. A small skin library
+  (`utils/skin/SkinLibrary.kt`, `files/skins/`) lets local accounts save,
+  pick and delete reusable skins from the skin manager; applying warms up
+  the server key. Classic/slim selection there is now an M3 toggle-button
+  group (segmented buttons).
+
 ## Known limitations / follow-ups
 
 - No local compile was run in the authoring environment (per maintainer

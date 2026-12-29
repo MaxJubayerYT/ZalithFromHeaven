@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:padding="@dimen/_16sdp">
+
+    <com.google.android.material.card.MaterialCardView
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/_48sdp">
+
+        <View
+            android:id="@+id/color_preview"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:background="#B87333" />
+    </com.google.android.material.card.MaterialCardView>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/_16sdp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="@string/theme_color_hue"
+            android:textColor="?attr/colorOnSurface" />
+
+        <TextView
+            android:id="@+id/hue_value"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:textColor="?attr/colorOnSurfaceVariant" />
+    </LinearLayout>
+
+    <com.google.android.material.slider.Slider
+        android:id="@+id/hue_slider"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        app:stepSize="10"
+        app:valueFrom="0"
+        app:valueTo="360" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/_12sdp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="@string/theme_color_lightness"
+            android:textColor="?attr/colorOnSurface" />
+
+        <TextView
+            android:id="@+id/lightness_value"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:textColor="?attr/colorOnSurfaceVariant" />
+    </LinearLayout>
+
+    <com.google.android.material.slider.Slider
+        android:id="@+id/lightness_slider"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        app:stepSize="1"
+        app:valueFrom="-2"
+        app:valueTo="2" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/_12sdp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="@string/theme_color_darkness"
+            android:textColor="?attr/colorOnSurface" />
+
+        <TextView
+            android:id="@+id/darkness_value"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:textColor="?attr/colorOnSurfaceVariant" />
+    </LinearLayout>
+
+    <com.google.android.material.slider.Slider
+        android:id="@+id/darkness_slider"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        app:stepSize="1"
+        app:valueFrom="0"
+        app:valueTo="4" />
+</LinearLayout>

@@ -27,7 +27,11 @@ val getBuildType = {
     buildType
 }
 
+// Source/namespace package. Kept as-is on purpose: the whole codebase, the
+// generated R/InfoDistributor classes and all JNI bindings (Java_* symbols in
+// src/main/jni) are tied to it. The installed app's package name is appId.
 val nameId = "com.movtery.zalithlauncher"
+val appId = "com.maxjubayeryt.zfh"
 val generatedZalithDir = file("$buildDir/generated/source/zalith/java")
 val launcherAPPName = project.findProperty("launcher_app_name") as? String ?: error("The \"launcher_app_name\" property is not set in gradle.properties.")
 val launcherName = project.findProperty("launcher_name") as? String ?: error("The \"launcher_name\" property is not set in gradle.properties.")
@@ -72,7 +76,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = nameId
+        applicationId = appId
         minSdk = 26
         targetSdk = 34
         versionCode = launcherVersionCode
@@ -82,7 +86,7 @@ android {
     }
 
     buildTypes {
-        val storageProviderId = "$nameId.storage_provider"
+        val storageProviderId = "$appId.storage_provider"
 
         getByName("debug") {
             applicationIdSuffix = ".debug"

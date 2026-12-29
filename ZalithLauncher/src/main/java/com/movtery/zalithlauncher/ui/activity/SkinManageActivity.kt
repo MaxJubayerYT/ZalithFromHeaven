@@ -19,6 +19,8 @@ import com.movtery.zalithlauncher.ui.dialog.TipDialog
 import com.movtery.zalithlauncher.ui.view.SkinPreviewView
 import com.movtery.zalithlauncher.utils.ZHTools
 import com.movtery.zalithlauncher.utils.path.UrlManager
+import com.movtery.zalithlauncher.utils.skin.LocalSkinServer
+import com.movtery.zalithlauncher.utils.skin.SkinLibrary
 import net.kdt.pojavlaunch.value.MinecraftAccount
 import okhttp3.MediaType.Companion.toMediaTypeOrNull
 import okhttp3.MultipartBody
@@ -27,6 +29,8 @@ import okhttp3.RequestBody.Companion.asRequestBody
 import org.apache.commons.io.FileUtils
 import java.io.File
 import java.io.FileOutputStream
+import java.text.DateFormat
+import java.util.Date
 
 /**
  * Skin & cape manager.
@@ -55,6 +59,8 @@ class SkinManageActivity : BaseActivity() {
     private var pendingSkinFile: File? = null
     private var applying = false
     private var elySkinFetchAttemptedFor: String? = null
+    private var libraryEntries: List<SkinLibrary.Entry> = emptyList()
+    private var suppressLibrarySelection = false
 
     private val importLauncher = registerForActivityResult(
         ActivityResultContracts.OpenDocument()
@@ -75,9 +81,22 @@ class SkinManageActivity : BaseActivity() {
 
             override fun onNothingSelected(parent: AdapterView<*>?) = Unit
         }
-        binding.modelGroup.setOnCheckedChangeListener { _, checkedId ->
-            binding.skinPreview.slimModel = checkedId == binding.modelSlim.id
+        binding.modelGroup.addOnButtonCheckedListener { _, checkedId, isChecked ->
+            if (isChecked) {
+                binding.skinPreview.slimModel = checkedId == binding.modelSlim.id
+            }
         }
+        binding.librarySpinner.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
+            override fun onItemSelected(parent: AdapterView<*>?, view: View?, position: Int, id: Long) {
+                if (suppressLibrarySelection) return
+                val entry = libraryEntries.getOrNull(position) ?: return
+                selectLibraryEntry(entry)
+            }
+
+            override fun onNothingSelected(parent: AdapterView<*>?) = Unit
+        }
+        binding.librarySaveButton.setOnClickListener { saveToLibrary() }
+        binding.libraryDeleteButton.setOnClickListener { deleteSelectedLibrarySkin() }
         binding.importButton.setOnClickListener {
             importLauncher.launch(arrayOf("image/png", "image/jpeg"))
         }
@@ -135,6 +154,20 @@ class SkinManageActivity : BaseActivity() {
         binding.applyButton.visibility = if (canApplyInApp) View.VISIBLE else View.GONE
         binding.providerNoteText.visibility = if (canApplyInApp) View.GONE else View.VISIBLE
         binding.providerButton.visibility = if (canApplyInApp) View.GONE else View.VISIBLE
+
+        // The skin library is a local-account feature (offline skins are
+        // served to the game by LocalSkinServer at launch).
+        val libraryVisibility = if (isLocal) View.VISIBLE else View.GONE
+        binding.libraryLabel.visibility = libraryVisibility
+        binding.libraryButtonsLayout.visibility = libraryVisibility
+        binding.librarySpinner.visibility = if (isLocal && libraryEntries.isNotEmpty()) {
+            View.VISIBLE
+        } else {
+            View.GONE
+        }
+        if (isLocal) {
+            refreshLibrary()
+        }
 
         when {
             isMicrosoft -> {
@@ -255,6 +288,79 @@ class SkinManageActivity : BaseActivity() {
         }.execute()
     }
 
+    private fun refreshLibrary() {
+        Task.runTask {
+            SkinLibrary.list()
+        }.ended(TaskExecutors.getAndroidUI()) { entries ->
+            libraryEntries = entries.orEmpty()
+            val isLocal = selectedAccount?.let { AccountUtils.isNoLoginRequired(it) } == true
+            binding.librarySpinner.visibility =
+                if (isLocal && libraryEntries.isNotEmpty()) View.VISIBLE else View.GONE
+            binding.libraryDeleteButton.isEnabled = libraryEntries.isNotEmpty()
+            if (libraryEntries.isEmpty()) return@ended
+            suppressLibrarySelection = true
+            binding.librarySpinner.adapter = ArrayAdapter(
+                this,
+                android.R.layout.simple_spinner_dropdown_item,
+                libraryEntries.map { it.name }
+            )
+            binding.librarySpinner.post {
+                suppressLibrarySelection = false
+            }
+        }.onThrowable { e ->
+            Logging.e("SkinManageActivity", "Failed to load skin library", e)
+        }.execute()
+    }
+
+    private fun selectLibraryEntry(entry: SkinLibrary.Entry) {
+        val file = SkinLibrary.fileOf(entry)
+        pendingSkinFile = file
+        val bitmap = runCatching { BitmapFactory.decodeFile(file.absolutePath) }.getOrNull()
+        binding.skinPreview.skinBitmap = bitmap
+        setModelChecked(entry.slim)
+        binding.skinStatusText.text = getString(R.string.skin_library_preview, entry.name)
+    }
+
+    private fun saveToLibrary() {
+        val account = selectedAccount ?: return
+        val source = pendingSkinFile ?: account.skinFile.takeIf { it.isFile } ?: run {
+            Toast.makeText(this, R.string.skin_import_first, Toast.LENGTH_SHORT).show()
+            return
+        }
+        val displayName = DateFormat.getDateTimeInstance().format(Date())
+        Task.runTask {
+            SkinLibrary.importSkin(source, displayName)
+        }.ended(TaskExecutors.getAndroidUI()) {
+            Toast.makeText(this, R.string.skin_library_saved, Toast.LENGTH_SHORT).show()
+            refreshLibrary()
+        }.onThrowable { e ->
+            showSkinError(e)
+        }.execute()
+    }
+
+    private fun deleteSelectedLibrarySkin() {
+        val entry = libraryEntries.getOrNull(binding.librarySpinner.selectedItemPosition) ?: return
+        TipDialog.Builder(this)
+            .setTitle(R.string.generic_warning)
+            .setMessage(getString(R.string.skin_library_delete_message, entry.name))
+            .setWarning()
+            .setConfirm(R.string.skin_library_delete)
+            .setConfirmClickListener {
+                Task.runTask {
+                    SkinLibrary.delete(entry)
+                    if (pendingSkinFile == SkinLibrary.fileOf(entry)) {
+                        pendingSkinFile = null
+                    }
+                    true
+                }.ended(TaskExecutors.getAndroidUI()) {
+                    loadPreview()
+                    refreshLibrary()
+                }.onThrowable { e ->
+                    showSkinError(e)
+                }.execute()
+            }.showDialog()
+    }
+
     private fun setModelChecked(slim: Boolean) {
         binding.modelGroup.check(if (slim) binding.modelSlim.id else binding.modelClassic.id)
         binding.skinPreview.slimModel = slim
@@ -279,6 +385,9 @@ class SkinManageActivity : BaseActivity() {
         Task.runTask {
             account.skinFile.parentFile?.mkdirs()
             FileUtils.copyFile(pending, account.skinFile)
+            // Warm up the loopback skin server (RSA key generation) now so
+            // the first game launch stays fast.
+            runCatching { LocalSkinServer.prepare(account) }
             true
         }.ended(TaskExecutors.getAndroidUI()) {
             applying = false

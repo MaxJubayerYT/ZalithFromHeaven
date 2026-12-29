@@ -154,7 +154,9 @@ public class LauncherActivity extends BaseActivity {
 
     private void updateTaskFab(int taskCount) {
         if (binding == null) return;
-        binding.taskFabContainer.setVisibility(taskCount > 0 ? View.VISIBLE : View.GONE);
+        // The task button lives in the top bar (always reachable, also shows
+        // finished history); only its badge tracks the running count.
+        binding.taskBadge.setVisibility(taskCount > 0 ? View.VISIBLE : View.GONE);
         binding.taskBadge.setText(String.valueOf(taskCount));
     }
 
@@ -393,7 +395,7 @@ public class LauncherActivity extends BaseActivity {
         ProgressKeeper.addTaskCountListener(mDoubleLaunchPreventionListener);
         ProgressKeeper.addTaskCountListener((mProgressServiceKeeper = new ProgressServiceKeeper(this)));
         ProgressKeeper.addTaskCountListener(mTaskFabListener);
-        binding.taskFab.setOnClickListener(v -> new TaskManagerDialog(this).show());
+        binding.taskButton.setOnClickListener(v -> new TaskManagerDialog(this).show());
 
         new AsyncVersionList().getVersionList(versions -> EventBus.getDefault().postSticky(
                         new MinecraftVersionValueEvent(versions)),

@@ -46,6 +46,16 @@
         <item name="shapeAppearanceSmallComponent">@style/ShapeAppearance_ZFH_Small</item>
         <item name="shapeAppearanceMediumComponent">@style/ShapeAppearance_ZFH_Medium</item>
         <item name="shapeAppearanceLargeComponent">@style/ShapeAppearance_ZFH_Large</item>
+
+        <!-- Material 3 Expressive widget styles (see values/styles_expressive.xml) -->
+        <item name="materialButtonStyle">@style/Widget.ZFH.Button</item>
+        <item name="materialButtonOutlinedStyle">@style/Widget.ZFH.Button.OutlinedButton</item>
+        <item name="materialCardViewStyle">@style/Widget.ZFH.CardView</item>
+        <item name="chipStyle">@style/Widget.ZFH.Chip</item>
+        <item name="textInputStyle">@style/Widget.ZFH.TextInputLayout</item>
+        <item name="materialSwitchStyle">@style/Widget.ZFH.MaterialSwitch</item>
+        <item name="seekBarStyle">@style/Widget.ZFH.SeekBar</item>
+        <item name="linearProgressIndicatorStyle">@style/Widget.ZFH.LinearProgress</item>
     </style>
 
     <style name="CustomDialogStyle" parent="Theme.AppCompat.Dialog">
