@@ -184,9 +184,11 @@ View architecture):
   applied via pre-generated Material 3 tonal-spot hue overlays
   (`res/values/theme_*_overlays.xml`, renamed `ThemeOverlay.ZFH.*`) plus
   accent-lightness/background-darkness tone overlays, picked by HCT hue.
-  Key launcher palette colors (`background_app`, `primary_text`, dialog
-  surface, card surface) now resolve through theme attributes so presets
-  recolor the whole app, not just Material components. Switching recreates
+  Note: an experiment remapping the legacy palette colors
+  (`background_app`, `primary_text`, dialog/card surfaces) to `?attr/...`
+  references made the app render blank on device and was reverted to literal
+  colors; presets still recolor all Material components, top bars and other
+  `?attr`-based surfaces. Switching recreates
   the activity live (new `ListSettingsWrapper.onValueChanged` hook);
   light/dark mode remains the existing `launcherTheme` setting. Custom
   colors are picked in `ThemeColorDialog` (hue/lightness/darkness sliders).
