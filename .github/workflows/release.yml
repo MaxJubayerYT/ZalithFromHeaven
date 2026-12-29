@@ -70,6 +70,7 @@ jobs:
 
       - name: Print build environment
         run: |
+          chmod +x gradlew
           java -version
           ./gradlew --version
           echo "ANDROID_HOME=${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
