@@ -63,6 +63,7 @@ object ThemeManager {
     )
 
     /** Applies the selected color source onto the activity theme. Call before setContentView. */
+    @JvmStatic
     fun applyColors(activity: Activity) {
         when (val source = AllSettings.launcherColorSource.getValue()) {
             SOURCE_DYNAMIC -> {
@@ -93,6 +94,7 @@ object ThemeManager {
     }
 
     /** The HCT hue (0-360) of a color; palettes are picked by hue. */
+    @JvmStatic
     fun hueOf(color: Int): Double = Hct.fromInt(color).hue
 
     private fun applyHuePalette(activity: Activity, color: Int) {
