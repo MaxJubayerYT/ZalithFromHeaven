@@ -37,7 +37,6 @@
         <item name="colorSurfaceContainer">@color/colorSurfaceContainer</item>
         <item name="colorSurfaceContainerHigh">@color/colorSurfaceContainerHigh</item>
         <item name="colorSurfaceContainerHighest">@color/colorSurfaceContainerHighest</item>
-        <item name="colorBackground">@color/colorBackground</item>
         <item name="colorOnBackground">@color/colorOnBackground</item>
         <item name="colorOutline">@color/colorOutline</item>
         <item name="colorOutlineVariant">@color/colorOutlineVariant</item>
@@ -46,10 +45,6 @@
         <item name="colorErrorContainer">@color/colorErrorContainer</item>
         <item name="colorOnErrorContainer">@color/colorOnErrorContainer</item>
 
-        <item name="shapeAppearanceSmall">@style/ShapeAppearance.ZFH.Small</item>
-        <item name="shapeAppearanceMedium">@style/ShapeAppearance.ZFH.Medium</item>
-        <item name="shapeAppearanceLarge">@style/ShapeAppearance.ZFH.Large</item>
-        <item name="shapeAppearanceExtraLarge">@style/ShapeAppearance.ZFH.ExtraLarge</item>
         <item name="shapeAppearanceSmallComponent">@style/ShapeAppearance.ZFH.Small</item>
         <item name="shapeAppearanceMediumComponent">@style/ShapeAppearance.ZFH.Medium</item>
         <item name="shapeAppearanceLargeComponent">@style/ShapeAppearance.ZFH.Large</item>
